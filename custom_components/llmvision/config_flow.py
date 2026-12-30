@@ -69,6 +69,22 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+CUSTOM_REASONING_EFFORT_OPTIONS = [
+    {"label": "Default (omit)", "value": "default"},
+    {"label": "None", "value": "none"},
+    {"label": "Minimal", "value": "minimal"},
+    {"label": "Low", "value": "low"},
+    {"label": "Medium", "value": "medium"},
+    {"label": "High", "value": "high"},
+    {"label": "Extra High", "value": "xhigh"},
+]
+
+CUSTOM_THINK_OPTIONS = [
+    {"label": "Default (omit)", "value": "default"},
+    {"label": "Off", "value": "false"},
+    {"label": "On", "value": "true"},
+]
+
 
 class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
@@ -461,6 +477,18 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     }
                                 }
                             ),
+                            vol.Optional(
+                                CONF_REASONING_EFFORT, default="default"
+                            ): selector(
+                                {
+                                    "select": {
+                                        "options": CUSTOM_REASONING_EFFORT_OPTIONS
+                                    }
+                                }
+                            ),
+                            vol.Optional(CONF_THINK, default="default"): selector(
+                                {"select": {"options": CUSTOM_THINK_OPTIONS}}
+                            ),
                         }
                     ),
                     {"collapsed": False},
@@ -485,6 +513,10 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
+                    CONF_REASONING_EFFORT: normalize_reasoning_effort_option(
+                        self.init_info.get(CONF_REASONING_EFFORT)
+                    ),
+                    CONF_THINK: normalize_think_option(self.init_info.get(CONF_THINK)),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -1138,6 +1170,18 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     }
                                 }
                             ),
+                            vol.Optional(
+                                CONF_REASONING_EFFORT, default="default"
+                            ): selector(
+                                {
+                                    "select": {
+                                        "options": CUSTOM_REASONING_EFFORT_OPTIONS
+                                    }
+                                }
+                            ),
+                            vol.Optional(CONF_THINK, default="default"): selector(
+                                {"select": {"options": CUSTOM_THINK_OPTIONS}}
+                            ),
                         }
                     ),
                     {"collapsed": False},
@@ -1163,6 +1207,10 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
+                    CONF_REASONING_EFFORT: normalize_reasoning_effort_option(
+                        self.init_info.get(CONF_REASONING_EFFORT)
+                    ),
+                    CONF_THINK: normalize_think_option(self.init_info.get(CONF_THINK)),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -1780,3 +1828,31 @@ def flatten_dict(data: dict) -> dict:
         else:
             flat[key] = value
     return flat
+
+
+def normalize_reasoning_effort_option(value) -> str:
+    """Normalize stored reasoning_effort value to a valid select option."""
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in (
+            "default",
+            "none",
+            "minimal",
+            "low",
+            "medium",
+            "high",
+            "xhigh",
+        ):
+            return normalized
+    return "default"
+
+
+def normalize_think_option(value) -> str:
+    """Normalize stored think value (bool or str) to a valid select option."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        normalized = value.strip().lower()
+        if normalized in ("default", "true", "false"):
+            return normalized
+    return "default"

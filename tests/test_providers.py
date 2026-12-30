@@ -10,6 +10,7 @@ from custom_components.llmvision.providers import (
     Request,
     Provider,
     OpenAI,
+    OpenAICompatible,
     AzureOpenAI,
     Anthropic,
     Google,
@@ -41,6 +42,7 @@ from custom_components.llmvision.const import (
     CONF_IP_ADDRESS,
     CONF_HTTPS,
     CONF_PORT,
+    CONF_REASONING_EFFORT,
     CONF_THINK,
     CONF_THINKING_BUDGET,
     ENDPOINT_GROQ,
@@ -1176,6 +1178,7 @@ class TestProviderFactory:
                 mock_hass, "Custom OpenAI", config, "custom-model"
             )
 
+            assert isinstance(provider, OpenAICompatible)
             assert isinstance(provider, OpenAI)
 
     def test_create_aws_bedrock(self, mock_hass):
@@ -1205,6 +1208,7 @@ class TestProviderFactory:
                 mock_hass, "Open WebUI", config, "local-model"
             )
 
+            assert isinstance(provider, OpenAICompatible)
             assert isinstance(provider, OpenAI)
 
     def test_create_mistral(self, mock_hass):
@@ -2690,6 +2694,177 @@ def test_anthropic_unsupported_model_omits_disabled_thinking_parameter(coverage_
     payload = provider._prepare_text_data(make_coverage_call(max_tokens=4096))
 
     assert "thinking" not in payload
+
+
+class TestOpenAICompatibleThinking:
+    """Tests for reasoning_effort and think configuration on OpenWebUI and Custom OpenAI."""
+
+    @staticmethod
+    def _configure_entry(hass, entry_id="provider_openai", **extra):
+        hass.data[DOMAIN][entry_id] = {
+            CONF_PROVIDER: "Custom OpenAI",
+            CONF_API_KEY: "k",
+            CONF_TEMPERATURE: 0.5,
+            CONF_TOP_P: 0.9,
+            **extra,
+        }
+
+    def test_omits_effort_and_think_when_unset_legacy_config(self, coverage_hass):
+        self._configure_entry(coverage_hass)
+        provider = OpenAICompatible(
+            coverage_hass,
+            "k",
+            "qwen3.5:27b",
+            endpoint={"base_url": "http://localhost:3000/api/chat/completions"},
+        )
+
+        vision_payload = provider._prepare_vision_data(make_coverage_call())
+        text_payload = provider._prepare_text_data(make_coverage_call())
+
+        assert "reasoning_effort" not in vision_payload
+        assert "think" not in vision_payload
+        assert "reasoning_effort" not in text_payload
+        assert "think" not in text_payload
+
+    def test_omits_effort_and_think_when_set_to_default(self, coverage_hass):
+        self._configure_entry(
+            coverage_hass,
+            **{CONF_REASONING_EFFORT: "default", CONF_THINK: "default"},
+        )
+        provider = OpenAICompatible(
+            coverage_hass,
+            "k",
+            "qwen3.5:27b",
+            endpoint={"base_url": "http://localhost:3000/api/chat/completions"},
+        )
+
+        vision_payload = provider._prepare_vision_data(make_coverage_call())
+        text_payload = provider._prepare_text_data(make_coverage_call())
+
+        assert "reasoning_effort" not in vision_payload
+        assert "think" not in vision_payload
+        assert "reasoning_effort" not in text_payload
+        assert "think" not in text_payload
+
+    @pytest.mark.parametrize(
+        ("configured", "expected"),
+        [
+            ("none", "none"),
+            ("minimal", "minimal"),
+            ("low", "low"),
+            ("medium", "medium"),
+            ("high", "high"),
+            ("xhigh", "xhigh"),
+            ("  HIGH ", "high"),
+        ],
+    )
+    def test_passes_reasoning_effort_for_arbitrary_model_names(
+        self, coverage_hass, configured, expected
+    ):
+        self._configure_entry(
+            coverage_hass,
+            **{CONF_REASONING_EFFORT: configured, CONF_THINK: "default"},
+        )
+        provider = OpenAICompatible(
+            coverage_hass,
+            "k",
+            "qwen3.5:27b",
+            endpoint={"base_url": "http://localhost:3000/api/chat/completions"},
+        )
+
+        vision_payload = provider._prepare_vision_data(make_coverage_call())
+        text_payload = provider._prepare_text_data(make_coverage_call())
+
+        assert vision_payload["reasoning_effort"] == expected
+        assert text_payload["reasoning_effort"] == expected
+        assert "think" not in vision_payload
+        assert "think" not in text_payload
+
+    @pytest.mark.parametrize(
+        ("configured", "expected"),
+        [
+            ("false", False),
+            ("true", True),
+            (" FALSE ", False),
+            (" TRUE ", True),
+            (False, False),
+            (True, True),
+        ],
+    )
+    def test_passes_think_as_boolean_for_arbitrary_model_names(
+        self, coverage_hass, configured, expected
+    ):
+        self._configure_entry(
+            coverage_hass,
+            **{CONF_REASONING_EFFORT: "default", CONF_THINK: configured},
+        )
+        provider = OpenAICompatible(
+            coverage_hass,
+            "k",
+            "deepseek-r1:14b",
+            endpoint={"base_url": "http://localhost:8000/v1/chat/completions"},
+        )
+
+        vision_payload = provider._prepare_vision_data(make_coverage_call())
+        text_payload = provider._prepare_text_data(make_coverage_call())
+
+        assert vision_payload["think"] is expected
+        assert text_payload["think"] is expected
+        assert "reasoning_effort" not in vision_payload
+        assert "reasoning_effort" not in text_payload
+
+    def test_passes_both_reasoning_effort_and_think_together(self, coverage_hass):
+        self._configure_entry(
+            coverage_hass,
+            **{CONF_REASONING_EFFORT: "low", CONF_THINK: "true"},
+        )
+        provider = OpenAICompatible(
+            coverage_hass,
+            "k",
+            "custom-reasoning-model",
+            endpoint={"base_url": "http://localhost:8000/v1/chat/completions"},
+        )
+
+        vision_payload = provider._prepare_vision_data(make_coverage_call())
+        text_payload = provider._prepare_text_data(make_coverage_call())
+
+        assert vision_payload["reasoning_effort"] == "low"
+        assert vision_payload["think"] is True
+        assert text_payload["reasoning_effort"] == "low"
+        assert text_payload["think"] is True
+
+    def test_ignores_invalid_effort_and_think_values(self, coverage_hass):
+        self._configure_entry(
+            coverage_hass,
+            **{CONF_REASONING_EFFORT: "ultra", CONF_THINK: 123},
+        )
+        provider = OpenAICompatible(
+            coverage_hass,
+            "k",
+            "custom-model",
+            endpoint={"base_url": "http://localhost:8000/v1/chat/completions"},
+        )
+
+        vision_payload = provider._prepare_vision_data(make_coverage_call())
+        text_payload = provider._prepare_text_data(make_coverage_call())
+
+        assert "reasoning_effort" not in vision_payload
+        assert "think" not in vision_payload
+        assert "reasoning_effort" not in text_payload
+        assert "think" not in text_payload
+
+    def test_standard_openai_keeps_gpt5_filtering_and_omits_think(self, coverage_hass):
+        coverage_hass.data[DOMAIN]["provider_openai"][CONF_REASONING_EFFORT] = "high"
+        coverage_hass.data[DOMAIN]["provider_openai"][CONF_THINK] = "true"
+        provider = OpenAI(coverage_hass, "k", "gpt-4o-mini")
+
+        vision_payload = provider._prepare_vision_data(make_coverage_call())
+        text_payload = provider._prepare_text_data(make_coverage_call())
+
+        assert "reasoning_effort" not in vision_payload
+        assert "think" not in vision_payload
+        assert "reasoning_effort" not in text_payload
+        assert "think" not in text_payload
 
 
 if __name__ == "__main__":

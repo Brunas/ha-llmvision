@@ -639,6 +639,17 @@ class OpenAI(Provider):
                         return effort
         return False
 
+    def _apply_thinking_parameters(
+        self, payload: dict, call: Any, default_parameters: dict
+    ) -> None:
+        """Add reasoning effort if enabled and supported by model."""
+        max_effort = self._normalize_reasoning_effort(
+            default_parameters.get("reasoning_effort", "none")
+        )
+        supported_effort = self._model_supports_thinking(max_effort)
+        if max_effort != "none" and supported_effort != False:
+            payload["reasoning_effort"] = supported_effort
+
     def _generate_headers(self) -> dict:
         return {
             "Content-type": "application/json",
@@ -695,13 +706,7 @@ class OpenAI(Provider):
             "top_p": default_parameters.get("top_p"),
         }
 
-        # Add reasoning effort if enabled and supported by model
-        max_effort = self._normalize_reasoning_effort(
-            default_parameters.get("reasoning_effort", "none")
-        )
-        supported_effort = self._model_supports_thinking(max_effort)
-        if max_effort != "none" and supported_effort != False:
-            payload["reasoning_effort"] = supported_effort
+        self._apply_thinking_parameters(payload, call, default_parameters)
 
         # Remove temperature and top_p if model is gpt-5
         if self.model in ["gpt-5", "gpt-5-mini", "gpt-5-nano"]:
@@ -780,13 +785,7 @@ class OpenAI(Provider):
             "top_p": default_parameters.get("top_p"),
         }
 
-        # Add reasoning effort if enabled and supported by model
-        max_effort = self._normalize_reasoning_effort(
-            default_parameters.get("reasoning_effort", "none")
-        )
-        supported_effort = self._model_supports_thinking(max_effort)
-        if max_effort != "none" and supported_effort != False:
-            payload["reasoning_effort"] = supported_effort
+        self._apply_thinking_parameters(payload, call, default_parameters)
 
         # Remove temperature and top_p if model is gpt-5
         if self.model in ["gpt-5", "gpt-5-mini", "gpt-5-nano"]:
@@ -807,6 +806,56 @@ class OpenAI(Provider):
             await self._post(url=self._get_request_url(), headers=headers, data=data)
         else:
             raise ServiceValidationError("empty_api_key")
+
+
+class OpenAICompatible(OpenAI):
+    """OpenAI-compatible provider (Custom OpenAI, OpenWebUI) that passes configured
+    reasoning_effort and think parameters through for any model."""
+
+    @staticmethod
+    def _normalize_optional_reasoning_effort(value: Any) -> str | None:
+        """Normalize reasoning effort; return None when unset/default to omit from payload."""
+        if value is None:
+            return None
+        effort = str(value).strip().lower()
+        if effort in ("", "default"):
+            return None
+        allowed = {"none", "minimal", "low", "medium", "high", "xhigh"}
+        return effort if effort in allowed else None
+
+    @staticmethod
+    def _normalize_optional_think(value: Any) -> bool | None:
+        """Normalize think setting; return None when unset/default to omit from payload."""
+        if value is None:
+            return None
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in ("", "default"):
+                return None
+            if normalized == "true":
+                return True
+            if normalized == "false":
+                return False
+        return None
+
+    def _apply_thinking_parameters(
+        self, payload: dict, call: Any, default_parameters: dict
+    ) -> None:
+        """Pass configured reasoning_effort and think parameters directly to payload."""
+        domain_data = self.hass.data.get(DOMAIN) or {}
+        config = domain_data.get(call.provider) or {}
+
+        reasoning_effort = self._normalize_optional_reasoning_effort(
+            config.get(CONF_REASONING_EFFORT)
+        )
+        if reasoning_effort is not None:
+            payload["reasoning_effort"] = reasoning_effort
+
+        think = self._normalize_optional_think(config.get(CONF_THINK))
+        if think is not None:
+            payload["think"] = think
 
 
 class Mistral(OpenAI):
@@ -2247,7 +2296,7 @@ class ProviderFactory:
             )
 
         if provider_name == "Custom OpenAI":
-            return OpenAI(
+            return OpenAICompatible(
                 hass,
                 api_key=cast(str, config.get(CONF_API_KEY) or ""),
                 model=model,
@@ -2273,7 +2322,7 @@ class ProviderFactory:
                 port=config.get(CONF_PORT),
                 protocol="https" if config.get(CONF_HTTPS, False) else "http",
             )
-            return OpenAI(
+            return OpenAICompatible(
                 hass,
                 api_key=cast(str, config.get(CONF_API_KEY) or ""),
                 model=model,

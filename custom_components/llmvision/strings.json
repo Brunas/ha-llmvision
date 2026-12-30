@@ -255,12 +255,16 @@
                         "data": {
                             "default_model": "Default model",
                             "temperature": "Temperature",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Reasoning effort",
+                            "think": "Think"
                         },
                         "data_description": {
                             "default_model": "The default model to use when no other model is specified.",
                             "temperature": "Controls the randomness of the output. Lower values make the output more deterministic.",
-                            "top_p": "Controls the diversity of the output. Lower values make the output more focused."
+                            "top_p": "Controls the diversity of the output. Lower values make the output more focused.",
+                            "reasoning_effort": "Controls the reasoning_effort parameter sent to the endpoint. Default omits the parameter; None explicitly sends 'none'.",
+                            "think": "Controls the think parameter sent to the endpoint. Default omits the parameter; Off/On explicitly sends false/true."
                         }
                     }
                 }
@@ -317,12 +321,16 @@
                         "data": {
                             "default_model": "Default model",
                             "temperature": "Temperature",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Reasoning effort",
+                            "think": "Think"
                         },
                         "data_description": {
                             "default_model": "The default model to use when no other model is specified.",
                             "temperature": "Controls the randomness of the output. Lower values make the output more deterministic.",
-                            "top_p": "Controls the diversity of the output. Lower values make the output more focused."
+                            "top_p": "Controls the diversity of the output. Lower values make the output more focused.",
+                            "reasoning_effort": "Controls the reasoning_effort parameter sent to Open WebUI. Default omits the parameter; None explicitly sends 'none'.",
+                            "think": "Controls the think parameter sent to Open WebUI. Default omits the parameter; Off/On explicitly sends false/true."
                         }
                     }
                 }

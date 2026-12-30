@@ -60,7 +60,7 @@
                             "default_model": "Numatytasis modelis",
                             "temperature": "Temperatūra",
                             "top_p": "Viršutinė P",
-                            "think": "Pagalvok"
+                            "think": "Galvojimas"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
@@ -257,7 +257,7 @@
                             "temperature": "Temperatūra",
                             "top_p": "Viršutinė P",
                             "reasoning_effort": "Samprotavimo pastangos",
-                            "think": "Pagalvok"
+                            "think": "Galvojimas"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
@@ -323,7 +323,7 @@
                             "temperature": "Temperatūra",
                             "top_p": "Viršutinė P",
                             "reasoning_effort": "Samprotavimo pastangos",
-                            "think": "Pagalvok"
+                            "think": "Galvojimas"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",

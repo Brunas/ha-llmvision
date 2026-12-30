@@ -255,12 +255,16 @@
                         "data": {
                             "default_model": "Modelo padrão",
                             "temperature": "Temperatura",
-                            "top_p": "Parte superior P"
+                            "top_p": "Parte superior P",
+                            "reasoning_effort": "Esforço de raciocínio",
+                            "think": "Pensar"
                         },
                         "data_description": {
                             "default_model": "O modelo padrão a ser usado quando nenhum outro modelo for especificado.",
                             "temperature": "Controla a aleatoriedade da saída. Valores mais baixos tornam a saída mais determinística.",
-                            "top_p": "Controla a diversidade da saída. Valores mais baixos tornam a saída mais focada."
+                            "top_p": "Controla a diversidade da saída. Valores mais baixos tornam a saída mais focada.",
+                            "reasoning_effort": "Controla o parâmetro reasoning_effort enviado ao ponto final. O padrão omite o parâmetro; None envia explicitamente 'none'.",
+                            "think": "Controla o parâmetro think enviado ao ponto final. O padrão omite o parâmetro; Off/On envia explicitamente false/true."
                         }
                     }
                 }
@@ -317,12 +321,16 @@
                         "data": {
                             "default_model": "Modelo padrão",
                             "temperature": "Temperatura",
-                            "top_p": "Parte superior P"
+                            "top_p": "Parte superior P",
+                            "reasoning_effort": "Esforço de raciocínio",
+                            "think": "Pensar"
                         },
                         "data_description": {
                             "default_model": "O modelo padrão a ser usado quando nenhum outro modelo for especificado.",
                             "temperature": "Controla a aleatoriedade da saída. Valores mais baixos tornam a saída mais determinística.",
-                            "top_p": "Controla a diversidade da saída. Valores mais baixos tornam a saída mais focada."
+                            "top_p": "Controla a diversidade da saída. Valores mais baixos tornam a saída mais focada.",
+                            "reasoning_effort": "Controla o parâmetro reasoning_effort enviado ao Open WebUI. O padrão omite o parâmetro; None envia explicitamente 'none'.",
+                            "think": "Controla o parâmetro think enviado ao Open WebUI. O padrão omite o parâmetro; Off/On envia explicitamente false/true."
                         }
                     }
                 }

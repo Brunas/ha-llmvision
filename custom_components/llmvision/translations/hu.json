@@ -255,12 +255,16 @@
                         "data": {
                             "default_model": "Alapértelmezett modell",
                             "temperature": "Hőmérséklet",
-                            "top_p": "Magmintavétel"
+                            "top_p": "Magmintavétel",
+                            "reasoning_effort": "Okoskodási erőfeszítés",
+                            "think": "Gondol"
                         },
                         "data_description": {
                             "default_model": "Az alapértelmezettként használt modell, ha nincs másik megadva.",
                             "temperature": "A kimenet véletlenszerűségét szabályozza. Az alacsonyabb értékek determinisztikusabb kimenetet eredményeznek.",
-                            "top_p": "A kimenet sokféleségét szabályozza. Az alacsonyabb értékek fókuszáltabbá teszik a kimenetet."
+                            "top_p": "A kimenet sokféleségét szabályozza. Az alacsonyabb értékek fókuszáltabbá teszik a kimenetet.",
+                            "reasoning_effort": "A végpontnak küldött reasoning_effort paramétert szabályozza. Az alapértelmezett kihagyja a paramétert; a None kifejezetten 'none' értéket küld.",
+                            "think": "A végpontnak küldött think paramétert szabályozza. Az alapértelmezett kihagyja a paramétert; az Off/On kifejezetten false/true értéket küld."
                         }
                     }
                 }
@@ -317,12 +321,16 @@
                         "data": {
                             "default_model": "Alapértelmezett modell",
                             "temperature": "Hőmérséklet",
-                            "top_p": "Magmintavétel"
+                            "top_p": "Magmintavétel",
+                            "reasoning_effort": "Okoskodási erőfeszítés",
+                            "think": "Gondol"
                         },
                         "data_description": {
                             "default_model": "Az alapértelmezettként használt modell, ha nincs másik megadva.",
                             "temperature": "A kimenet véletlenszerűségét szabályozza. Az alacsonyabb értékek determinisztikusabb kimenetet eredményeznek.",
-                            "top_p": "A kimenet sokféleségét szabályozza. Az alacsonyabb értékek fókuszáltabbá teszik a kimenetet."
+                            "top_p": "A kimenet sokféleségét szabályozza. Az alacsonyabb értékek fókuszáltabbá teszik a kimenetet.",
+                            "reasoning_effort": "Az Open WebUI-nak küldött reasoning_effort paramétert szabályozza. Az alapértelmezett kihagyja a paramétert; a None kifejezetten 'none' értéket küld.",
+                            "think": "Az Open WebUI-nak küldött think paramétert szabályozza. Az alapértelmezett kihagyja a paramétert; az Off/On kifejezetten false/true értéket küld."
                         }
                     }
                 }

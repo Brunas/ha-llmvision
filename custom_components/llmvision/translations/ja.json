@@ -255,12 +255,16 @@
                         "data": {
                             "default_model": "デフォルトモデル",
                             "temperature": "温度",
-                            "top_p": "トップP"
+                            "top_p": "トップP",
+                            "reasoning_effort": "推論の努力",
+                            "think": "考える"
                         },
                         "data_description": {
                             "default_model": "他のモデルが指定されていない場合に使用するデフォルトのモデル。",
                             "temperature": "出力のランダム性を制御します。値を低くすると、出力がより確定的になります。",
-                            "top_p": "出力の多様性を制御します。値を低くすると、出力がより集中します。"
+                            "top_p": "出力の多様性を制御します。値を低くすると、出力がより集中します。",
+                            "reasoning_effort": "エンドポイントに送信する reasoning_effort パラメータを制御します。デフォルトではパラメータを省略し、None では明示的に 'none' を送信します。",
+                            "think": "エンドポイントに送信する think パラメータを制御します。デフォルトではパラメータを省略し、Off/On では明示的に false/true を送信します。"
                         }
                     }
                 }
@@ -317,12 +321,16 @@
                         "data": {
                             "default_model": "デフォルトモデル",
                             "temperature": "温度",
-                            "top_p": "トップP"
+                            "top_p": "トップP",
+                            "reasoning_effort": "推論の努力",
+                            "think": "考える"
                         },
                         "data_description": {
                             "default_model": "他のモデルが指定されていない場合に使用するデフォルトのモデル。",
                             "temperature": "出力のランダム性を制御します。値を低くすると、出力がより確定的になります。",
-                            "top_p": "出力の多様性を制御します。値を低くすると、出力がより集中します。"
+                            "top_p": "出力の多様性を制御します。値を低くすると、出力がより集中します。",
+                            "reasoning_effort": "Open WebUI に送信する reasoning_effort パラメータを制御します。デフォルトではパラメータを省略し、None では明示的に 'none' を送信します。",
+                            "think": "Open WebUI に送信する think パラメータを制御します。デフォルトではパラメータを省略し、Off/On では明示的に false/true を送信します。"
                         }
                     }
                 }

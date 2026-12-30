@@ -255,12 +255,16 @@
                         "data": {
                             "default_model": "Modèle par défaut",
                             "temperature": "Température",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Effort de raisonnement",
+                            "think": "Pense"
                         },
                         "data_description": {
                             "default_model": "Le modèle par défaut à utiliser si aucun autre modèle n'est spécifié.",
                             "temperature": "Contrôle l'aléatoire de la sortie. Des valeurs plus basses rendent la sortie plus déterministe.",
-                            "top_p": "Contrôle la diversité de la sortie. Des valeurs plus basses rendent la sortie plus ciblée."
+                            "top_p": "Contrôle la diversité de la sortie. Des valeurs plus basses rendent la sortie plus ciblée.",
+                            "reasoning_effort": "Contrôle le paramètre reasoning_effort envoyé à l'endpoint. Par défaut le paramètre est omis ; None envoie explicitement 'none'.",
+                            "think": "Contrôle le paramètre think envoyé à l'endpoint. Par défaut le paramètre est omis ; Off/On envoie explicitement false/true."
                         }
                     }
                 }
@@ -317,12 +321,16 @@
                         "data": {
                             "default_model": "Modèle par défaut",
                             "temperature": "Température",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Effort de raisonnement",
+                            "think": "Pense"
                         },
                         "data_description": {
                             "default_model": "Le modèle par défaut à utiliser si aucun autre modèle n'est spécifié.",
                             "temperature": "Contrôle l'aléatoire de la sortie. Des valeurs plus basses rendent la sortie plus déterministe.",
-                            "top_p": "Contrôle la diversité de la sortie. Des valeurs plus basses rendent la sortie plus ciblée."
+                            "top_p": "Contrôle la diversité de la sortie. Des valeurs plus basses rendent la sortie plus ciblée.",
+                            "reasoning_effort": "Contrôle le paramètre reasoning_effort envoyé à Open WebUI. Par défaut le paramètre est omis ; None envoie explicitement 'none'.",
+                            "think": "Contrôle le paramètre think envoyé à Open WebUI. Par défaut le paramètre est omis ; Off/On envoie explicitement false/true."
                         }
                     }
                 }

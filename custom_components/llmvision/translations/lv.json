@@ -255,12 +255,16 @@
                         "data": {
                             "default_model": "Noklusējuma modelis",
                             "temperature": "Temperatūra",
-                            "top_p": "Augšējais P"
+                            "top_p": "Augšējais P",
+                            "reasoning_effort": "Spriešanas centieni",
+                            "think": "Padomājiet"
                         },
                         "data_description": {
                             "default_model": "Noklusējuma modelis, ko izmantot, ja nav norādīts cits modelis.",
                             "temperature": "Kontrolē izvades nejaušību. Zemākas vērtības padara izvadi deterministiskāku.",
-                            "top_p": "Kontrolē izvades daudzveidību. Zemākas vērtības padara izvadi koncentrētāku."
+                            "top_p": "Kontrolē izvades daudzveidību. Zemākas vērtības padara izvadi koncentrētāku.",
+                            "reasoning_effort": "Kontrolē uz galapunktu nosūtīto parametru reasoning_effort. Noklusējums izlaiž parametru; None nepārprotami nosūta 'none'.",
+                            "think": "Kontrolē uz galapunktu nosūtīto parametru think. Noklusējums izlaiž parametru; Off/On nepārprotami nosūta false/true."
                         }
                     }
                 }
@@ -317,12 +321,16 @@
                         "data": {
                             "default_model": "Noklusējuma modelis",
                             "temperature": "Temperatūra",
-                            "top_p": "Augšējais P"
+                            "top_p": "Augšējais P",
+                            "reasoning_effort": "Spriešanas centieni",
+                            "think": "Padomājiet"
                         },
                         "data_description": {
                             "default_model": "Noklusējuma modelis, ko izmantot, ja nav norādīts cits modelis.",
                             "temperature": "Kontrolē izvades nejaušību. Zemākas vērtības padara izvadi deterministiskāku.",
-                            "top_p": "Kontrolē izvades daudzveidību. Zemākas vērtības padara izvadi koncentrētāku."
+                            "top_p": "Kontrolē izvades daudzveidību. Zemākas vērtības padara izvadi koncentrētāku.",
+                            "reasoning_effort": "Kontrolē uz Open WebUI nosūtīto parametru reasoning_effort. Noklusējums izlaiž parametru; None nepārprotami nosūta 'none'.",
+                            "think": "Kontrolē uz Open WebUI nosūtīto parametru think. Noklusējums izlaiž parametru; Off/On nepārprotami nosūta false/true."
                         }
                     }
                 }

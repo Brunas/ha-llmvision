@@ -255,12 +255,16 @@
                         "data": {
                             "default_model": "Domyślny model",
                             "temperature": "Temperatura",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Rozumny wysiłek",
+                            "think": "Myśleć"
                         },
                         "data_description": {
                             "default_model": "Domyślny model do użycia, gdy nie określono innego modelu.",
                             "temperature": "Kontroluje losowość wyjścia. Niższe wartości sprawiają, że wyjście jest bardziej deterministyczne.",
-                            "top_p": "Kontroluje różnorodność wyjścia. Niższe wartości sprawiają, że wyjście jest bardziej skoncentrowane."
+                            "top_p": "Kontroluje różnorodność wyjścia. Niższe wartości sprawiają, że wyjście jest bardziej skoncentrowane.",
+                            "reasoning_effort": "Kontroluje parametr reasoning_effort wysyłany do punktu końcowego. Domyślna wartość pomija parametr; None jawnie wysyła 'none'.",
+                            "think": "Kontroluje parametr think wysyłany do punktu końcowego. Domyślna wartość pomija parametr; Off/On jawnie wysyła false/true."
                         }
                     }
                 }
@@ -317,12 +321,16 @@
                         "data": {
                             "default_model": "Domyślny model",
                             "temperature": "Temperatura",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Rozumny wysiłek",
+                            "think": "Myśleć"
                         },
                         "data_description": {
                             "default_model": "Domyślny model do użycia, gdy nie określono innego modelu.",
                             "temperature": "Kontroluje losowość wyjścia. Niższe wartości sprawiają, że wyjście jest bardziej deterministyczne.",
-                            "top_p": "Kontroluje różnorodność wyjścia. Niższe wartości sprawiają, że wyjście jest bardziej skoncentrowane."
+                            "top_p": "Kontroluje różnorodność wyjścia. Niższe wartości sprawiają, że wyjście jest bardziej skoncentrowane.",
+                            "reasoning_effort": "Kontroluje parametr reasoning_effort wysyłany do Open WebUI. Domyślna wartość pomija parametr; None jawnie wysyła 'none'.",
+                            "think": "Kontroluje parametr think wysyłany do Open WebUI. Domyślna wartość pomija parametr; Off/On jawnie wysyła false/true."
                         }
                     }
                 }

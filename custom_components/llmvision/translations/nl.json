@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Standaardmodel",
                             "temperature": "Temperatuur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Redenerende inspanning",
-                            "think": "Denken"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Het standaardmodel dat wordt gebruikt wanneer geen ander model is gespecificeerd.",
                             "temperature": "Regelt de willekeurigheid van de uitvoer. Lagere waarden maken de uitvoer deterministischer.",
-                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter.",
-                            "reasoning_effort": "Bepaalt de reasoning_effort-parameter die naar het eindpunt wordt verzonden. Standaard laat de parameter weg; None stuurt expliciet 'none'.",
-                            "think": "Bepaalt de think-parameter die naar het eindpunt wordt verzonden. Standaard laat de parameter weg; Off/On stuurt expliciet false/true."
+                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter."
                         }
                     }
                 }
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Standaardmodel",
                             "temperature": "Temperatuur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Redenerende inspanning"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Het standaardmodel dat wordt gebruikt wanneer geen ander model is gespecificeerd.",
                             "temperature": "Regelt de willekeurigheid van de uitvoer. Lagere waarden maken de uitvoer deterministischer.",
-                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter.",
-                            "reasoning_effort": "Bepaalt de reasoning_effort-parameter die naar het eindpunt wordt verzonden. Standaard laat de parameter weg; None stuurt expliciet 'none'."
+                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Standaardmodel",
                             "temperature": "Temperatuur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Redenerende inspanning"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Het standaardmodel dat wordt gebruikt wanneer geen ander model is gespecificeerd.",
                             "temperature": "Regelt de willekeurigheid van de uitvoer. Lagere waarden maken de uitvoer deterministischer.",
-                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter.",
-                            "reasoning_effort": "Bepaalt de reasoning_effort-parameter die naar het eindpunt wordt verzonden. Standaard laat de parameter weg; None stuurt expliciet 'none'."
+                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Standaardmodel",
                             "temperature": "Temperatuur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Redenerende inspanning",
-                            "think": "Denken"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Het standaardmodel dat wordt gebruikt wanneer geen ander model is gespecificeerd.",
                             "temperature": "Regelt de willekeurigheid van de uitvoer. Lagere waarden maken de uitvoer deterministischer.",
-                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter.",
-                            "reasoning_effort": "Bepaalt de reasoning_effort-parameter die naar het eindpunt wordt verzonden. Standaard laat de parameter weg; None stuurt expliciet 'none'.",
-                            "think": "Bepaalt de think-parameter die naar het eindpunt wordt verzonden. Standaard laat de parameter weg; Off/On stuurt expliciet false/true."
+                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Standaardmodel",
                             "temperature": "Temperatuur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Redenerende inspanning",
-                            "think": "Denken"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Het standaardmodel dat wordt gebruikt wanneer geen ander model is gespecificeerd.",
                             "temperature": "Regelt de willekeurigheid van de uitvoer. Lagere waarden maken de uitvoer deterministischer.",
-                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter.",
-                            "reasoning_effort": "Bepaalt de reasoning_effort-parameter die naar Open WebUI wordt verzonden. Standaard laat de parameter weg; None stuurt expliciet 'none'.",
-                            "think": "Bepaalt de think-parameter die naar Open WebUI wordt verzonden. Standaard laat de parameter weg; Off/On stuurt expliciet false/true."
+                            "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter."
                         }
                     }
                 }
@@ -370,7 +354,7 @@
                             "default_model": "Het standaardmodel dat wordt gebruikt wanneer geen ander model is gespecificeerd.",
                             "temperature": "Regelt de willekeurigheid van de uitvoer. Lagere waarden maken de uitvoer deterministischer.",
                             "top_p": "Regelt de diversiteit van de uitvoer. Lagere waarden maken de uitvoer gerichter.",
-                            "reasoning_effort": "Bepaalt de reasoning_effort-parameter die naar het eindpunt wordt verzonden. Standaard laat de parameter weg; None stuurt expliciet 'none'."
+                            "reasoning_effort": "Controleert de redeneerinspanning voor modellen die dit ondersteunen."
                         }
                     }
                 }

@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Numatytasis modelis",
                             "temperature": "Temperatūra",
-                            "top_p": "Viršutinė P",
-                            "reasoning_effort": "Samprotavimo pastangos",
-                            "think": "Galvojimas"
+                            "top_p": "Viršutinė P"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
                             "temperature": "Valdo išvesties atsitiktinumą. Mažesnės reikšmės daro išvestį labiau deterministinę.",
-                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą.",
-                            "reasoning_effort": "Valdo į galutinį tašką siunčiamą reasoning_effort parametrą. Numatytoji reikšmė praleidžia parametrą; None aiškiai siunčia 'none'.",
-                            "think": "Valdo į galutinį tašką siunčiamą think parametrą. Numatytoji reikšmė praleidžia parametrą; Off/On aiškiai siunčia false/true."
+                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą."
                         }
                     }
                 }
@@ -64,7 +60,7 @@
                             "default_model": "Numatytasis modelis",
                             "temperature": "Temperatūra",
                             "top_p": "Viršutinė P",
-                            "think": "Galvojimas"
+                            "think": "Pagalvok"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Numatytasis modelis",
                             "temperature": "Temperatūra",
-                            "top_p": "Viršutinė P",
-                            "reasoning_effort": "Samprotavimo pastangos"
+                            "top_p": "Viršutinė P"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
                             "temperature": "Valdo išvesties atsitiktinumą. Mažesnės reikšmės daro išvestį labiau deterministinę.",
-                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą.",
-                            "reasoning_effort": "Valdo į galutinį tašką siunčiamą reasoning_effort parametrą. Numatytoji reikšmė praleidžia parametrą; None aiškiai siunčia 'none'."
+                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Numatytasis modelis",
                             "temperature": "Temperatūra",
-                            "top_p": "Viršutinė P",
-                            "reasoning_effort": "Samprotavimo pastangos"
+                            "top_p": "Viršutinė P"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
                             "temperature": "Valdo išvesties atsitiktinumą. Mažesnės reikšmės daro išvestį labiau deterministinę.",
-                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą.",
-                            "reasoning_effort": "Valdo į galutinį tašką siunčiamą reasoning_effort parametrą. Numatytoji reikšmė praleidžia parametrą; None aiškiai siunčia 'none'."
+                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Numatytasis modelis",
                             "temperature": "Temperatūra",
-                            "top_p": "Viršutinė P",
-                            "reasoning_effort": "Samprotavimo pastangos",
-                            "think": "Galvojimas"
+                            "top_p": "Viršutinė P"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
                             "temperature": "Valdo išvesties atsitiktinumą. Mažesnės reikšmės daro išvestį labiau deterministinę.",
-                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą.",
-                            "reasoning_effort": "Valdo į galutinį tašką siunčiamą reasoning_effort parametrą. Numatytoji reikšmė praleidžia parametrą; None aiškiai siunčia 'none'.",
-                            "think": "Valdo į galutinį tašką siunčiamą think parametrą. Numatytoji reikšmė praleidžia parametrą; Off/On aiškiai siunčia false/true."
+                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Numatytasis modelis",
                             "temperature": "Temperatūra",
-                            "top_p": "Viršutinė P",
-                            "reasoning_effort": "Samprotavimo pastangos",
-                            "think": "Galvojimas"
+                            "top_p": "Viršutinė P"
                         },
                         "data_description": {
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
                             "temperature": "Valdo išvesties atsitiktinumą. Mažesnės reikšmės daro išvestį labiau deterministinę.",
-                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą.",
-                            "reasoning_effort": "Valdo į Open WebUI siunčiamą reasoning_effort parametrą. Numatytoji reikšmė praleidžia parametrą; None aiškiai siunčia 'none'.",
-                            "think": "Valdo į Open WebUI siunčiamą think parametrą. Numatytoji reikšmė praleidžia parametrą; Off/On aiškiai siunčia false/true."
+                            "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą."
                         }
                     }
                 }
@@ -370,7 +354,7 @@
                             "default_model": "Numatytasis modelis, naudojamas, kai nenurodytas joks kitas modelis.",
                             "temperature": "Valdo išvesties atsitiktinumą. Mažesnės reikšmės daro išvestį labiau deterministinę.",
                             "top_p": "Valdo išvesties įvairovę. Mažesnės vertės daro išvestį labiau sufokusuotą.",
-                            "reasoning_effort": "Valdo į galutinį tašką siunčiamą reasoning_effort parametrą. Numatytoji reikšmė praleidžia parametrą; None aiškiai siunčia 'none'."
+                            "reasoning_effort": "Valdo tai palaikančių modelių samprotavimo pastangas."
                         }
                     }
                 }

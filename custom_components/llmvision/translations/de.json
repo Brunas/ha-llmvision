@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperature",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Argumentationsaufwand",
-                            "think": "Denken"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Das Standardmodell, das verwendet wird, wenn kein anderes Modell angegeben ist.",
                             "temperature": "Bestimmt die Zufälligkeit der Ausgabe. Niedrigere Werte machen die Ausgabe deterministischer.",
-                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter.",
-                            "reasoning_effort": "Steuert den an den Endpoint gesendeten Parameter reasoning_effort. Standard lässt den Parameter weg; None sendet explizit 'none'.",
-                            "think": "Steuert den an den Endpoint gesendeten Parameter think. Standard lässt den Parameter weg; Off/On sendet explizit false/true."
+                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter."
                         }
                     }
                 }
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Argumentationsaufwand"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Das Standardmodell, das verwendet wird, wenn kein anderes Modell angegeben ist.",
                             "temperature": "Bestimmt die Zufälligkeit der Ausgabe. Niedrigere Werte machen die Ausgabe deterministischer.",
-                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter.",
-                            "reasoning_effort": "Steuert den an den Endpoint gesendeten Parameter reasoning_effort. Standard lässt den Parameter weg; None sendet explizit 'none'."
+                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Argumentationsaufwand"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Das Standardmodell, das verwendet wird, wenn kein anderes Modell angegeben ist.",
                             "temperature": "Bestimmt die Zufälligkeit der Ausgabe. Niedrigere Werte machen die Ausgabe deterministischer.",
-                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter.",
-                            "reasoning_effort": "Steuert den an den Endpoint gesendeten Parameter reasoning_effort. Standard lässt den Parameter weg; None sendet explizit 'none'."
+                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Argumentationsaufwand",
-                            "think": "Denken"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Das Standardmodell, das verwendet wird, wenn kein anderes Modell angegeben ist.",
                             "temperature": "Bestimmt die Zufälligkeit der Ausgabe. Niedrigere Werte machen die Ausgabe deterministischer.",
-                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter.",
-                            "reasoning_effort": "Steuert den an den Endpoint gesendeten Parameter reasoning_effort. Standard lässt den Parameter weg; None sendet explizit 'none'.",
-                            "think": "Steuert den an den Endpoint gesendeten Parameter think. Standard lässt den Parameter weg; Off/On sendet explizit false/true."
+                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Argumentationsaufwand",
-                            "think": "Denken"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Das Standardmodell, das verwendet wird, wenn kein anderes Modell angegeben ist.",
                             "temperature": "Bestimmt die Zufälligkeit der Ausgabe. Niedrigere Werte machen die Ausgabe deterministischer.",
-                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter.",
-                            "reasoning_effort": "Steuert den an Open WebUI gesendeten Parameter reasoning_effort. Standard lässt den Parameter weg; None sendet explizit 'none'.",
-                            "think": "Steuert den an Open WebUI gesendeten Parameter think. Standard lässt den Parameter weg; Off/On sendet explizit false/true."
+                            "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter."
                         }
                     }
                 }
@@ -364,13 +348,13 @@
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
                             "top_p": "Top P",
-                            "reasoning_effort": "Argumentationsaufwand"
+                            "reasoning_effort": "Denkaufwand"
                         },
                         "data_description": {
                             "default_model": "Das Standardmodell, das verwendet wird, wenn kein anderes Modell angegeben ist.",
                             "temperature": "Bestimmt die Zufälligkeit der Ausgabe. Niedrigere Werte machen die Ausgabe deterministischer.",
                             "top_p": "Bestimmt die Vielfalt der Ausgabe. Niedrigere Werte machen die Ausgabe fokussierter.",
-                            "reasoning_effort": "Steuert den an den Endpoint gesendeten Parameter reasoning_effort. Standard lässt den Parameter weg; None sendet explizit 'none'."
+                            "reasoning_effort": "Steuert den Denkaufwand für Modelle, die ihn unterstützen."
                         }
                     }
                 }

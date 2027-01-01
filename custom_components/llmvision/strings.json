@@ -29,7 +29,7 @@
                             "temperature": "Temperature",
                             "top_p": "Top P",
                             "reasoning_effort": "Reasoning effort",
-                            "think": "Thinking"
+                            "think": "Think"
                         },
                         "data_description": {
                             "default_model": "The default model to use when no other model is specified.",
@@ -64,7 +64,7 @@
                             "default_model": "Default model",
                             "temperature": "Temperature",
                             "top_p": "Top P",
-                            "think": "Thinking"
+                            "think": "Think"
                         },
                         "data_description": {
                             "default_model": "The default model to use when no other model is specified.",
@@ -267,7 +267,7 @@
                             "temperature": "Temperature",
                             "top_p": "Top P",
                             "reasoning_effort": "Reasoning effort",
-                            "think": "Thinking"
+                            "think": "Think"
                         },
                         "data_description": {
                             "default_model": "The default model to use when no other model is specified.",
@@ -333,7 +333,7 @@
                             "temperature": "Temperature",
                             "top_p": "Top P",
                             "reasoning_effort": "Reasoning effort",
-                            "think": "Thinking"
+                            "think": "Think"
                         },
                         "data_description": {
                             "default_model": "The default model to use when no other model is specified.",

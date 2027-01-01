@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Ræsonnement indsats",
-                            "think": "Tænkning"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen der bruges, når ingen anden model er valgt.",
                             "temperature": "Styrer tilfældigheden i output. Lavere værdier giver mere forudsigelige svar.",
-                            "top_p": "Styrer variationen i output. Lavere værdier giver mere fokuserede svar.",
-                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'.",
-                            "think": "Styrer parameteren think, der sendes til slutpunktet. Standard udelader parameteren; Off/On sender eksplicit false/true."
+                            "top_p": "Styrer variationen i output. Lavere værdier giver mere fokuserede svar."
                         }
                     }
                 }
@@ -64,7 +60,7 @@
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
                             "top_p": "Top P",
-                            "think": "Tænkning"
+                            "think": "Tænke"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen der bruges, når ingen anden model er valgt.",
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Ræsonnement indsats"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen der bruges, når ingen anden model er valgt.",
                             "temperature": "Styrer tilfældigheden i output.",
-                            "top_p": "Styrer variationen i output.",
-                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'."
+                            "top_p": "Styrer variationen i output."
                         }
                     }
                 }
@@ -287,14 +281,12 @@
                         "data": {
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Ræsonnement indsats"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen, der skal bruges, når ingen anden model er angivet.",
                             "temperature": "Styrer tilfældigheden af ​​output. Lavere værdier gør output mere deterministisk.",
-                            "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret.",
-                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'."
+                            "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret."
                         }
                     }
                 }
@@ -321,16 +313,12 @@
                         "data": {
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Ræsonnement indsats",
-                            "think": "Tænkning"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen, der skal bruges, når ingen anden model er angivet.",
                             "temperature": "Styrer tilfældigheden af ​​output. Lavere værdier gør output mere deterministisk.",
-                            "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret.",
-                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'.",
-                            "think": "Styrer parameteren think, der sendes til slutpunktet. Standard udelader parameteren; Off/On sender eksplicit false/true."
+                            "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret."
                         }
                     }
                 }
@@ -387,16 +375,12 @@
                         "data": {
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Ræsonnement indsats",
-                            "think": "Tænkning"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen, der skal bruges, når ingen anden model er angivet.",
                             "temperature": "Styrer tilfældigheden af ​​output. Lavere værdier gør output mere deterministisk.",
-                            "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret.",
-                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til Open WebUI. Standard udelader parameteren; None sender eksplicit 'none'.",
-                            "think": "Styrer parameteren think, der sendes til Open WebUI. Standard udelader parameteren; Off/On sender eksplicit false/true."
+                            "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret."
                         }
                     }
                 }
@@ -428,7 +412,7 @@
                             "default_model": "Standardmodellen, der skal bruges, når ingen anden model er angivet.",
                             "temperature": "Styrer tilfældigheden af ​​output. Lavere værdier gør output mere deterministisk.",
                             "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret.",
-                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'."
+                            "reasoning_effort": "Styrer ræsonnementindsatsen for modeller, der understøtter det."
                         }
                     }
                 }

@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Predvolený model",
                             "temperature": "Teplota",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Rozumné úsilie",
-                            "think": "Myslenie"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
                             "temperature": "Ovláda náhodnosť výstupu. Nižšie hodnoty znamenajú deterministickejší výstup.",
-                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup.",
-                            "reasoning_effort": "Riadi parameter reasoning_effort odosielaný na endpoint. Predvolená možnosť parameter vynechá; None explicitne odošle 'none'.",
-                            "think": "Riadi parameter think odosielaný na endpoint. Predvolená možnosť parameter vynechá; Off/On explicitne odošle false/true."
+                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup."
                         }
                     }
                 }
@@ -64,7 +60,7 @@
                             "default_model": "Predvolený model",
                             "temperature": "Teplota",
                             "top_p": "Top P",
-                            "think": "Myslenie"
+                            "think": "Premýšľajte"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Predvolený model",
                             "temperature": "Teplota",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Rozumné úsilie"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
                             "temperature": "Ovláda náhodnosť výstupu. Nižšie hodnoty znamenajú deterministickejší výstup.",
-                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup.",
-                            "reasoning_effort": "Riadi parameter reasoning_effort odosielaný na endpoint. Predvolená možnosť parameter vynechá; None explicitne odošle 'none'."
+                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Predvolený model",
                             "temperature": "Teplota",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Rozumné úsilie"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
                             "temperature": "Ovláda náhodnosť výstupu. Nižšie hodnoty znamenajú deterministickejší výstup.",
-                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup.",
-                            "reasoning_effort": "Riadi parameter reasoning_effort odosielaný na endpoint. Predvolená možnosť parameter vynechá; None explicitne odošle 'none'."
+                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Predvolený model",
                             "temperature": "Teplota",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Rozumné úsilie",
-                            "think": "Myslenie"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
                             "temperature": "Ovláda náhodnosť výstupu. Nižšie hodnoty znamenajú deterministickejší výstup.",
-                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup.",
-                            "reasoning_effort": "Riadi parameter reasoning_effort odosielaný na endpoint. Predvolená možnosť parameter vynechá; None explicitne odošle 'none'.",
-                            "think": "Riadi parameter think odosielaný na endpoint. Predvolená možnosť parameter vynechá; Off/On explicitne odošle false/true."
+                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Predvolený model",
                             "temperature": "Teplota",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Rozumné úsilie",
-                            "think": "Myslenie"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
                             "temperature": "Ovláda náhodnosť výstupu. Nižšie hodnoty znamenajú deterministickejší výstup.",
-                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup.",
-                            "reasoning_effort": "Riadi parameter reasoning_effort odosielaný do Open WebUI. Predvolená možnosť parameter vynechá; None explicitne odošle 'none'.",
-                            "think": "Riadi parameter think odosielaný do Open WebUI. Predvolená možnosť parameter vynechá; Off/On explicitne odošle false/true."
+                            "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup."
                         }
                     }
                 }
@@ -370,7 +354,7 @@
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
                             "temperature": "Ovláda náhodnosť výstupu. Nižšie hodnoty znamenajú deterministickejší výstup.",
                             "top_p": "Ovláda rozmanitosť výstupu. Nižšie hodnoty znamenajú zameranejší výstup.",
-                            "reasoning_effort": "Riadi parameter reasoning_effort odosielaný na endpoint. Predvolená možnosť parameter vynechá; None explicitne odošle 'none'."
+                            "reasoning_effort": "Riadi úsilie o uvažovanie pre modely, ktoré ho podporujú."
                         }
                     }
                 }

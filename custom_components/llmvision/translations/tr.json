@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Varsayılan model",
                             "temperature": "Sıcaklık",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Muhakeme çabası",
-                            "think": "Düşünme"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
                             "temperature": "Çıktının rastgeleliğini kontrol eder. Düşük değerler çıktıyı daha belirleyici yapar.",
-                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar.",
-                            "reasoning_effort": "Endpoint'e gönderilen reasoning_effort parametresini kontrol eder. Varsayılan parametreyi atlar; None açıkça 'none' gönderir.",
-                            "think": "Endpoint'e gönderilen think parametresini kontrol eder. Varsayılan parametreyi atlar; Off/On açıkça false/true gönderir."
+                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar."
                         }
                     }
                 }
@@ -64,7 +60,7 @@
                             "default_model": "Varsayılan model",
                             "temperature": "Sıcaklık",
                             "top_p": "Top P",
-                            "think": "Düşünme"
+                            "think": "Düşünmek"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Varsayılan model",
                             "temperature": "Sıcaklık",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Muhakeme çabası"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
                             "temperature": "Çıktının rastgeleliğini kontrol eder. Düşük değerler çıktıyı daha belirleyici yapar.",
-                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar.",
-                            "reasoning_effort": "Endpoint'e gönderilen reasoning_effort parametresini kontrol eder. Varsayılan parametreyi atlar; None açıkça 'none' gönderir."
+                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Varsayılan model",
                             "temperature": "Sıcaklık",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Muhakeme çabası"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
                             "temperature": "Çıktının rastgeleliğini kontrol eder. Düşük değerler çıktıyı daha belirleyici yapar.",
-                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar.",
-                            "reasoning_effort": "Endpoint'e gönderilen reasoning_effort parametresini kontrol eder. Varsayılan parametreyi atlar; None açıkça 'none' gönderir."
+                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Varsayılan model",
                             "temperature": "Sıcaklık",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Muhakeme çabası",
-                            "think": "Düşünme"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
                             "temperature": "Çıktının rastgeleliğini kontrol eder. Düşük değerler çıktıyı daha belirleyici yapar.",
-                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar.",
-                            "reasoning_effort": "Endpoint'e gönderilen reasoning_effort parametresini kontrol eder. Varsayılan parametreyi atlar; None açıkça 'none' gönderir.",
-                            "think": "Endpoint'e gönderilen think parametresini kontrol eder. Varsayılan parametreyi atlar; Off/On açıkça false/true gönderir."
+                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Varsayılan model",
                             "temperature": "Sıcaklık",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Muhakeme çabası",
-                            "think": "Düşünme"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
                             "temperature": "Çıktının rastgeleliğini kontrol eder. Düşük değerler çıktıyı daha belirleyici yapar.",
-                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar.",
-                            "reasoning_effort": "Open WebUI'a gönderilen reasoning_effort parametresini kontrol eder. Varsayılan parametreyi atlar; None açıkça 'none' gönderir.",
-                            "think": "Open WebUI'a gönderilen think parametresini kontrol eder. Varsayılan parametreyi atlar; Off/On açıkça false/true gönderir."
+                            "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar."
                         }
                     }
                 }
@@ -370,7 +354,7 @@
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
                             "temperature": "Çıktının rastgeleliğini kontrol eder. Düşük değerler çıktıyı daha belirleyici yapar.",
                             "top_p": "Çıktının çeşitliliğini kontrol eder. Düşük değerler çıktıyı daha odaklı yapar.",
-                            "reasoning_effort": "Endpoint'e gönderilen reasoning_effort parametresini kontrol eder. Varsayılan parametreyi atlar; None açıkça 'none' gönderir."
+                            "reasoning_effort": "Onu destekleyen modellerin muhakeme çabasını kontrol eder."
                         }
                     }
                 }

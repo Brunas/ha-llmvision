@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Resonerande ansträngning",
-                            "think": "Tänkande"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
-                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
-                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'.",
-                            "think": "Styr parametern think som skickas till slutpunkten. Standard utelämnar parametern; Off/On skickar uttryckligen false/true."
+                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar."
                         }
                     }
                 }
@@ -64,7 +60,7 @@
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
                             "top_p": "Top P",
-                            "think": "Tänkande"
+                            "think": "Tänka"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Resonerande ansträngning"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
-                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
-                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'."
+                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Resonerande ansträngning"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
-                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
-                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'."
+                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Resonerande ansträngning",
-                            "think": "Tänkande"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
-                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
-                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'.",
-                            "think": "Styr parametern think som skickas till slutpunkten. Standard utelämnar parametern; Off/On skickar uttryckligen false/true."
+                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Resonerande ansträngning",
-                            "think": "Tänkande"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
-                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
-                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till Open WebUI. Standard utelämnar parametern; None skickar uttryckligen 'none'.",
-                            "think": "Styr parametern think som skickas till Open WebUI. Standard utelämnar parametern; Off/On skickar uttryckligen false/true."
+                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar."
                         }
                     }
                 }
@@ -370,7 +354,7 @@
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
                             "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
-                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'."
+                            "reasoning_effort": "Styr resonemanget för modeller som stödjer det."
                         }
                     }
                 }

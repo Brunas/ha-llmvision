@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Modello predefinito",
                             "temperature": "Temperatura",
-                            "top_p": "Superiore P",
-                            "reasoning_effort": "Sforzo di ragionamento",
-                            "think": "Pensiero"
+                            "top_p": "Superiore P"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
                             "temperature": "Controlla la casualità dell'output. Valori più bassi rendono l'output più deterministico.",
-                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato.",
-                            "reasoning_effort": "Controlla il parametro reasoning_effort inviato all'endpoint. Predefinito omette il parametro; None invia esplicitamente 'none'.",
-                            "think": "Controlla il parametro think inviato all'endpoint. Predefinito omette il parametro; Off/On invia esplicitamente false/true."
+                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato."
                         }
                     }
                 }
@@ -64,7 +60,7 @@
                             "default_model": "Modello predefinito",
                             "temperature": "Temperatura",
                             "top_p": "Superiore P",
-                            "think": "Pensiero"
+                            "think": "Pensare"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Modello predefinito",
                             "temperature": "Temperatura",
-                            "top_p": "Superiore P",
-                            "reasoning_effort": "Sforzo di ragionamento"
+                            "top_p": "Superiore P"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
                             "temperature": "Controlla la casualità dell'output. Valori più bassi rendono l'output più deterministico.",
-                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato.",
-                            "reasoning_effort": "Controlla il parametro reasoning_effort inviato all'endpoint. Predefinito omette il parametro; None invia esplicitamente 'none'."
+                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Modello predefinito",
                             "temperature": "Temperatura",
-                            "top_p": "Superiore P",
-                            "reasoning_effort": "Sforzo di ragionamento"
+                            "top_p": "Superiore P"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
                             "temperature": "Controlla la casualità dell'output. Valori più bassi rendono l'output più deterministico.",
-                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato.",
-                            "reasoning_effort": "Controlla il parametro reasoning_effort inviato all'endpoint. Predefinito omette il parametro; None invia esplicitamente 'none'."
+                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Modello predefinito",
                             "temperature": "Temperatura",
-                            "top_p": "Superiore P",
-                            "reasoning_effort": "Sforzo di ragionamento",
-                            "think": "Pensiero"
+                            "top_p": "Superiore P"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
                             "temperature": "Controlla la casualità dell'output. Valori più bassi rendono l'output più deterministico.",
-                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato.",
-                            "reasoning_effort": "Controlla il parametro reasoning_effort inviato all'endpoint. Predefinito omette il parametro; None invia esplicitamente 'none'.",
-                            "think": "Controlla il parametro think inviato all'endpoint. Predefinito omette il parametro; Off/On invia esplicitamente false/true."
+                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Modello predefinito",
                             "temperature": "Temperatura",
-                            "top_p": "Superiore P",
-                            "reasoning_effort": "Sforzo di ragionamento",
-                            "think": "Pensiero"
+                            "top_p": "Superiore P"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
                             "temperature": "Controlla la casualità dell'output. Valori più bassi rendono l'output più deterministico.",
-                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato.",
-                            "reasoning_effort": "Controlla il parametro reasoning_effort inviato a Open WebUI. Predefinito omette il parametro; None invia esplicitamente 'none'.",
-                            "think": "Controlla il parametro think inviato a Open WebUI. Predefinito omette il parametro; Off/On invia esplicitamente false/true."
+                            "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato."
                         }
                     }
                 }
@@ -370,7 +354,7 @@
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
                             "temperature": "Controlla la casualità dell'output. Valori più bassi rendono l'output più deterministico.",
                             "top_p": "Controlla la diversità dell'output. Valori più bassi rendono l'output più mirato.",
-                            "reasoning_effort": "Controlla il parametro reasoning_effort inviato all'endpoint. Predefinito omette il parametro; None invia esplicitamente 'none'."
+                            "reasoning_effort": "Controlla lo sforzo di ragionamento per i modelli che lo supportano."
                         }
                     }
                 }

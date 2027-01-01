@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Model predeterminat",
                             "temperature": "Temperatura",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Esforç de raonament",
-                            "think": "Pensament"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
                             "temperature": "Controla l'aleatorietat de la sortida. Valors més baixos fan que la sortida sigui més determinista.",
-                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada.",
-                            "reasoning_effort": "Controla el paràmetre reasoning_effort enviat al punt final. Per defecte s'omet el paràmetre; None envia explícitament 'none'.",
-                            "think": "Controla el paràmetre think enviat al punt final. Per defecte s'omet el paràmetre; Off/On envia explícitament false/true."
+                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada."
                         }
                     }
                 }
@@ -64,7 +60,7 @@
                             "default_model": "Model predeterminat",
                             "temperature": "Temperatura",
                             "top_p": "Top P",
-                            "think": "Pensament"
+                            "think": "Pensa"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Model predeterminat",
                             "temperature": "Temperatura",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Esforç de raonament"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
                             "temperature": "Controla l'aleatorietat de la sortida. Valors més baixos fan que la sortida sigui més determinista.",
-                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada.",
-                            "reasoning_effort": "Controla el paràmetre reasoning_effort enviat al punt final. Per defecte s'omet el paràmetre; None envia explícitament 'none'."
+                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Model predeterminat",
                             "temperature": "Temperatura",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Esforç de raonament"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
                             "temperature": "Controla l'aleatorietat de la sortida. Valors més baixos fan que la sortida sigui més determinista.",
-                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada.",
-                            "reasoning_effort": "Controla el paràmetre reasoning_effort enviat al punt final. Per defecte s'omet el paràmetre; None envia explícitament 'none'."
+                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Model predeterminat",
                             "temperature": "Temperatura",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Esforç de raonament",
-                            "think": "Pensament"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
                             "temperature": "Controla l'aleatorietat de la sortida. Valors més baixos fan que la sortida sigui més determinista.",
-                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada.",
-                            "reasoning_effort": "Controla el paràmetre reasoning_effort enviat al punt final. Per defecte s'omet el paràmetre; None envia explícitament 'none'.",
-                            "think": "Controla el paràmetre think enviat al punt final. Per defecte s'omet el paràmetre; Off/On envia explícitament false/true."
+                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Model predeterminat",
                             "temperature": "Temperatura",
-                            "top_p": "Top P",
-                            "reasoning_effort": "Esforç de raonament",
-                            "think": "Pensament"
+                            "top_p": "Top P"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
                             "temperature": "Controla l'aleatorietat de la sortida. Valors més baixos fan que la sortida sigui més determinista.",
-                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada.",
-                            "reasoning_effort": "Controla el paràmetre reasoning_effort enviat a Open WebUI. Per defecte s'omet el paràmetre; None envia explícitament 'none'.",
-                            "think": "Controla el paràmetre think enviat a Open WebUI. Per defecte s'omet el paràmetre; Off/On envia explícitament false/true."
+                            "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada."
                         }
                     }
                 }
@@ -370,7 +354,7 @@
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
                             "temperature": "Controla l'aleatorietat de la sortida. Valors més baixos fan que la sortida sigui més determinista.",
                             "top_p": "Controla la diversitat de la sortida. Valors més baixos fan que la sortida sigui més enfocada.",
-                            "reasoning_effort": "Controla el paràmetre reasoning_effort enviat al punt final. Per defecte s'omet el paràmetre; None envia explícitament 'none'."
+                            "reasoning_effort": "Controla l'esforç de raonament dels models que el donen suport."
                         }
                     }
                 }

@@ -27,16 +27,12 @@
                         "data": {
                             "default_model": "Privzeti model",
                             "temperature": "Temperatura",
-                            "top_p": "Vrh P",
-                            "reasoning_effort": "Prizadevanje za sklepanje",
-                            "think": "Razmišljanje"
+                            "top_p": "Vrh P"
                         },
                         "data_description": {
                             "default_model": "Privzeti model za uporabo, ko ni določen noben drug model.",
                             "temperature": "Nadzoruje naključnost izhoda. Nižje vrednosti naredijo izhod bolj determinističen.",
-                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen.",
-                            "reasoning_effort": "Nadzoruje parameter reasoning_effort, poslan na končno točko. Privzeto izpusti parameter; None izrecno pošlje 'none'.",
-                            "think": "Nadzoruje parameter think, poslan na končno točko. Privzeto izpusti parameter; Off/On izrecno pošlje false/true."
+                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen."
                         }
                     }
                 }
@@ -64,7 +60,7 @@
                             "default_model": "Privzeti model",
                             "temperature": "Temperatura",
                             "top_p": "Vrh P",
-                            "think": "Razmišljanje"
+                            "think": "pomisli"
                         },
                         "data_description": {
                             "default_model": "Privzeti model za uporabo, ko ni določen noben drug model.",
@@ -139,14 +135,12 @@
                         "data": {
                             "default_model": "Privzeti model",
                             "temperature": "Temperatura",
-                            "top_p": "Vrh P",
-                            "reasoning_effort": "Prizadevanje za sklepanje"
+                            "top_p": "Vrh P"
                         },
                         "data_description": {
                             "default_model": "Privzeti model za uporabo, ko ni določen noben drug model.",
                             "temperature": "Nadzoruje naključnost izhoda. Nižje vrednosti naredijo izhod bolj determinističen.",
-                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen.",
-                            "reasoning_effort": "Nadzoruje parameter reasoning_effort, poslan na končno točko. Privzeto izpusti parameter; None izrecno pošlje 'none'."
+                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen."
                         }
                     }
                 }
@@ -229,14 +223,12 @@
                         "data": {
                             "default_model": "Privzeti model",
                             "temperature": "Temperatura",
-                            "top_p": "Vrh P",
-                            "reasoning_effort": "Prizadevanje za sklepanje"
+                            "top_p": "Vrh P"
                         },
                         "data_description": {
                             "default_model": "Privzeti model za uporabo, ko ni določen noben drug model.",
                             "temperature": "Nadzoruje naključnost izhoda. Nižje vrednosti naredijo izhod bolj determinističen.",
-                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen.",
-                            "reasoning_effort": "Nadzoruje parameter reasoning_effort, poslan na končno točko. Privzeto izpusti parameter; None izrecno pošlje 'none'."
+                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen."
                         }
                     }
                 }
@@ -263,16 +255,12 @@
                         "data": {
                             "default_model": "Privzeti model",
                             "temperature": "Temperatura",
-                            "top_p": "Vrh P",
-                            "reasoning_effort": "Prizadevanje za sklepanje",
-                            "think": "Razmišljanje"
+                            "top_p": "Vrh P"
                         },
                         "data_description": {
                             "default_model": "Privzeti model za uporabo, ko ni določen noben drug model.",
                             "temperature": "Nadzoruje naključnost izhoda. Nižje vrednosti naredijo izhod bolj determinističen.",
-                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen.",
-                            "reasoning_effort": "Nadzoruje parameter reasoning_effort, poslan na končno točko. Privzeto izpusti parameter; None izrecno pošlje 'none'.",
-                            "think": "Nadzoruje parameter think, poslan na končno točko. Privzeto izpusti parameter; Off/On izrecno pošlje false/true."
+                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen."
                         }
                     }
                 }
@@ -329,16 +317,12 @@
                         "data": {
                             "default_model": "Privzeti model",
                             "temperature": "Temperatura",
-                            "top_p": "Vrh P",
-                            "reasoning_effort": "Prizadevanje za sklepanje",
-                            "think": "Razmišljanje"
+                            "top_p": "Vrh P"
                         },
                         "data_description": {
                             "default_model": "Privzeti model za uporabo, ko ni določen noben drug model.",
                             "temperature": "Nadzoruje naključnost izhoda. Nižje vrednosti naredijo izhod bolj determinističen.",
-                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen.",
-                            "reasoning_effort": "Nadzoruje parameter reasoning_effort, poslan v Open WebUI. Privzeto izpusti parameter; None izrecno pošlje 'none'.",
-                            "think": "Nadzoruje parameter think, poslan v Open WebUI. Privzeto izpusti parameter; Off/On izrecno pošlje false/true."
+                            "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen."
                         }
                     }
                 }
@@ -370,7 +354,7 @@
                             "default_model": "Privzeti model za uporabo, ko ni določen noben drug model.",
                             "temperature": "Nadzoruje naključnost izhoda. Nižje vrednosti naredijo izhod bolj determinističen.",
                             "top_p": "Nadzoruje raznolikost izhoda. Nižje vrednosti naredijo izhod bolj osredotočen.",
-                            "reasoning_effort": "Nadzoruje parameter reasoning_effort, poslan na končno točko. Privzeto izpusti parameter; None izrecno pošlje 'none'."
+                            "reasoning_effort": "Nadzoruje napor sklepanja za modele, ki ga podpirajo."
                         }
                     }
                 }

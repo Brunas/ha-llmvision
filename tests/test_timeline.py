@@ -2,6 +2,7 @@
 
 import datetime
 import os
+from pathlib import Path
 import uuid
 from functools import partial
 from unittest.mock import AsyncMock, Mock
@@ -146,6 +147,7 @@ def hass_with_executor():
 def entry_english():
     """Config entry that defaults to English (no language override)."""
     entry = Mock()
+    entry.data = {}
     entry.options = {}
     return entry
 
@@ -215,6 +217,7 @@ class TestGetCategoryAndLabel:
     async def test_unknown_language_falls_back_to_english(self, hass_with_executor):
         """An unrecognised language name falls back to the English JSON file."""
         entry = Mock()
+        entry.data = {}
         entry.options = {CONF_TIMELINE_LANGUAGE: "Klingon"}
         category, label = await _get_category_and_label(
             hass_with_executor, entry, "a dog is in the yard"
@@ -233,6 +236,7 @@ class TestGetCategoryAndLabel:
     async def test_supported_language_loaded(self, hass_with_executor):
         """German language file is loaded without errors when configured."""
         entry = Mock()
+        entry.data = {}
         entry.options = {CONF_TIMELINE_LANGUAGE: "German"}
         category, label = await _get_category_and_label(
             hass_with_executor, entry, "irrelevant query xyz"
@@ -240,6 +244,49 @@ class TestGetCategoryAndLabel:
         # Must return strings – no exception
         assert isinstance(category, str)
         assert isinstance(label, str)
+
+    async def test_data_language_precedes_legacy_options(self, hass_with_executor):
+        """The reconfigure setting in data wins over an old options value."""
+        entry = Mock()
+        entry.data = {CONF_TIMELINE_LANGUAGE: "German"}
+        entry.options = {CONF_TIMELINE_LANGUAGE: "English"}
+
+        category, label = await _get_category_and_label(
+            hass_with_executor, entry, "ein hund im garten"
+        )
+
+        assert category == "animal"
+        assert label == "dog"
+
+    @pytest.mark.parametrize(
+        ("timeline_language", "query", "expected"),
+        [
+            (
+                "German",
+                "Ein Zeitungsausträger (person) legt ein Paket (delivery) in den Briefkasten.",
+                ("delivery", "delivery"),
+            ),
+            (
+                "English",
+                "Der Paketbote stellt ein Paket vor der Haustür ab.",
+                ("delivery", "delivery"),
+            ),
+            ("German", "Ein Lieferwagen fährt vorbei.", ("vehicle", "van")),
+        ],
+    )
+    async def test_labels_resolve_across_languages(
+        self, hass_with_executor, timeline_language, query, expected
+    ):
+        """Descriptions in one language resolve while another one is configured."""
+        entry = Mock()
+        entry.data = {CONF_TIMELINE_LANGUAGE: timeline_language}
+        entry.options = {}
+
+        category, label = await _get_category_and_label(
+            hass_with_executor, entry, query
+        )
+
+        assert (category, label) == expected
 
     async def test_respects_category_priority(self, hass_with_executor, entry_english):
         """Priority is:
@@ -409,7 +456,7 @@ class TestGetRetentionDays:
 
     @pytest.fixture
     def tl(self, build_timeline):
-        tl = build_timeline()
+        tl = build_timeline(retention=None)
         tl.retention_time = None
         return tl
 
@@ -442,15 +489,20 @@ class TestGetRetentionDays:
         tl._config_entry.options = {CONF_RETENTION_TIME: "not-a-number"}
         assert tl._get_retention_days() is None
 
-    def test_options_overrides_data_level(self, tl):
+    def test_data_level_precedes_legacy_options(self, tl):
+        tl._config_entry.data = {CONF_RETENTION_TIME: 99}
         tl._config_entry.options = {CONF_RETENTION_TIME: 5}
-        tl.retention_time = 99
-        assert tl._get_retention_days() == 5
+        assert tl._get_retention_days() == 99
 
     def test_fallback_to_data_level_when_options_empty(self, tl):
         tl._config_entry.options = {}
         tl.retention_time = 21
         assert tl._get_retention_days() == 21
+
+    def test_legacy_options_are_used_when_data_is_unset(self, tl):
+        tl._config_entry.data = {}
+        tl._config_entry.options = {CONF_RETENTION_TIME: 5}
+        assert tl._get_retention_days() == 5
 
 
 # ===========================================================================
@@ -699,6 +751,34 @@ class TestGetEventsJson:
         events = await tl.get_events_json(limit=None, include_no_activity=True)
         titles = [e["title"] for e in events]
         assert "no activity observed" in titles
+
+    async def test_translated_no_activity_excluded_by_default(self, build_timeline):
+        """A translated no activity title is filtered like the English one."""
+        tl = build_timeline(retention=0)
+        await tl._initialize_db()
+        await _insert_rows(
+            tl._db_path,
+            [
+                _make_row("Keine Aktivität erkannt", 0.1, camera="front"),
+                _make_row("Keine Bewegung", 0.15, camera="front"),
+                _make_row(
+                    "person at front door",
+                    0.2,
+                    camera="front",
+                    category="person",
+                    label="person",
+                ),
+            ],
+        )
+
+        events = await tl.get_events_json(limit=None)
+        titles = [e["title"] for e in events]
+        assert titles == ["person at front door"]
+
+        events = await tl.get_events_json(limit=None, include_no_activity=True)
+        titles = [e["title"] for e in events]
+        assert "Keine Aktivität erkannt" in titles
+        assert "Keine Bewegung" in titles
 
     async def test_filter_by_camera(self, build_timeline):
         tl = build_timeline(retention=0)
@@ -952,7 +1032,7 @@ class TestRetentionAndPurge:
         await tl._purge_expired_events()
         assert "old event" in await _fetch_titles(tl._db_path)
 
-    async def test_options_retention_overrides_data(self, build_timeline):
+    async def test_data_retention_overrides_options(self, build_timeline):
         tl = build_timeline(retention=99, options={CONF_RETENTION_TIME: 1})
         await tl._initialize_db()
         await _insert_rows(
@@ -964,7 +1044,8 @@ class TestRetentionAndPurge:
         )
         await tl.load_events()
         titles = await _fetch_titles(tl._db_path)
-        assert "old" not in titles
+
+        assert "old" in titles
         assert "new" in titles
 
     async def test_purge_removes_exactly_expired_events(self, build_timeline):
@@ -1223,3 +1304,237 @@ class TestMigration:
         cleanup_mock.assert_awaited_once()
         assert await tl._get_db_version() == DB_VERSION
         assert not tl._migrating
+
+# ===========================================================================
+# Key-frame containment
+# ===========================================================================
+
+
+class TestKeyFrameContainment:
+    """_resolve_snapshot_path / is_valid_key_frame guard snapshot deletion."""
+
+    @pytest.fixture
+    def tl(self, build_timeline, tmp_path):
+        tl = build_timeline()
+        media = tmp_path / "snapshots"
+        media.mkdir()
+        tl._media_path = str(media)
+        return tl
+
+    def test_accepts_path_inside_directory(self, tl):
+        assert tl.is_valid_key_frame(f"{tl._media_path}/abc-camera0.jpg") is True
+
+    def test_accepts_traversal_that_stays_inside(self, tl):
+        assert tl.is_valid_key_frame(f"{tl._media_path}/./nested/../abc.jpg") is True
+
+    def test_rejects_parent_traversal(self, tl):
+        assert tl.is_valid_key_frame(f"{tl._media_path}/../secrets.yaml") is False
+
+    def test_rejects_unrelated_absolute_path(self, tl):
+        assert tl.is_valid_key_frame("/config/llmvision/events.db") is False
+
+    def test_rejects_relative_path(self, tl):
+        assert tl.is_valid_key_frame("frame_001.jpg") is False
+
+    def test_rejects_the_directory_itself(self, tl):
+        assert tl.is_valid_key_frame(tl._media_path) is False
+
+    def test_rejects_empty_and_none(self, tl):
+        assert tl.is_valid_key_frame("") is False
+        assert tl.is_valid_key_frame(None) is False
+
+    def test_rejects_symlink_escaping_the_directory(self, tl, tmp_path):
+        outside = tmp_path / "outside.jpg"
+        outside.write_bytes(b"secret")
+        link = tmp_path / "snapshots" / "link.jpg"
+        os.symlink(outside, link)
+
+        assert tl.is_valid_key_frame(str(link)) is False
+
+    def test_accepts_legacy_media_source_prefix(self, tl):
+        assert tl.is_valid_key_frame("/media/local/llmvision/snapshots/a.jpg") is True
+
+    def test_accepts_legacy_config_media_prefix(self, tl):
+        assert tl.is_valid_key_frame("/config/media/llmvision/snapshots/a.jpg") is True
+
+    def test_legacy_prefix_does_not_bypass_containment(self, tl):
+        assert (
+            tl.is_valid_key_frame(
+                "/media/local/llmvision/snapshots/../../config/secrets.yaml"
+            )
+            is False
+        )
+
+
+# ===========================================================================
+# _delete_image / delete_event containment
+# ===========================================================================
+
+
+class TestDeleteImageContainment:
+    """Deletion must never touch a file outside the snapshots directory."""
+
+    @pytest.fixture
+    def tl(self, build_timeline, tmp_path):
+        tl = build_timeline()
+        media = tmp_path / "snapshots"
+        media.mkdir()
+        tl._media_path = str(media)
+        return tl
+
+    async def _insert_with_key_frame(self, tl, key_frame):
+        await tl._initialize_db()
+        row = _make_row("event", 0.1, key_frame=key_frame)
+        await _insert_rows(tl._db_path, [row])
+        return row[0]
+
+    async def test_removes_snapshot_inside_directory(self, tl):
+        target = Path(tl._media_path) / "abc.jpg"
+        target.write_bytes(b"fake")
+        uid = await self._insert_with_key_frame(tl, str(target))
+
+        await tl._delete_image(uid)
+
+        assert not target.exists()
+
+    async def test_refuses_absolute_path_outside_directory(self, tl, tmp_path):
+        outside = tmp_path / "secrets.yaml"
+        outside.write_bytes(b"keep me")
+        uid = await self._insert_with_key_frame(tl, str(outside))
+
+        await tl._delete_image(uid)
+
+        assert outside.exists()
+
+    async def test_refuses_parent_traversal(self, tl, tmp_path):
+        target = tmp_path / "secrets.yaml"
+        target.write_bytes(b"keep me")
+        uid = await self._insert_with_key_frame(tl, f"{tl._media_path}/../secrets.yaml")
+
+        await tl._delete_image(uid)
+
+        assert target.exists()
+
+    async def test_refuses_symlink_target(self, tl, tmp_path):
+        outside = tmp_path / "outside.jpg"
+        outside.write_bytes(b"keep me")
+        link = Path(tl._media_path) / "link.jpg"
+        os.symlink(outside, link)
+        uid = await self._insert_with_key_frame(tl, str(link))
+
+        await tl._delete_image(uid)
+
+        assert outside.exists()
+        assert link.exists()
+
+    async def test_missing_snapshot_does_not_raise(self, tl):
+        uid = await self._insert_with_key_frame(
+            tl, os.path.join(tl._media_path, "gone.jpg")
+        )
+
+        await tl._delete_image(uid)
+
+    async def test_empty_key_frame_is_a_noop(self, tl):
+        uid = await self._insert_with_key_frame(tl, "")
+        await tl._delete_image(uid)
+
+    async def test_removes_legacy_media_source_path(self, tl):
+        target = Path(tl._media_path) / "legacy.jpg"
+        target.write_bytes(b"fake")
+        uid = await self._insert_with_key_frame(
+            tl, "/media/local/llmvision/snapshots/legacy.jpg"
+        )
+
+        await tl._delete_image(uid)
+
+        assert not target.exists()
+
+    async def test_delete_event_removes_snapshot_and_row(self, tl):
+        target = Path(tl._media_path) / "abc.jpg"
+        target.write_bytes(b"fake")
+        uid = await self._insert_with_key_frame(tl, str(target))
+
+        result = await tl.delete_event(uid)
+
+        assert result is True
+        assert not target.exists()
+        assert await tl.get_event(uid) is None
+
+    async def test_delete_event_keeps_row_delete_when_image_is_outside(
+        self, tl, tmp_path
+    ):
+        outside = tmp_path / "secrets.yaml"
+        outside.write_bytes(b"keep me")
+        uid = await self._insert_with_key_frame(tl, str(outside))
+
+        result = await tl.delete_event(uid)
+
+        assert result is True
+        assert outside.exists()
+        assert await tl.get_event(uid) is None
+
+    async def test_directory_key_frame_does_not_block_row_delete(self, tl):
+        subdir = Path(tl._media_path) / "subdir"
+        subdir.mkdir()
+        uid = await self._insert_with_key_frame(tl, str(subdir))
+
+        result = await tl.delete_event(uid)
+
+        assert result is True
+        assert subdir.exists()
+        assert await tl.get_event(uid) is None
+
+
+# ===========================================================================
+# create_event key_frame validation
+# ===========================================================================
+
+
+class TestCreateEventKeyFrameValidation:
+    """create_event drops key_frame values outside the snapshots directory."""
+
+    @pytest.fixture
+    def tl(self, build_timeline, tmp_path):
+        tl = build_timeline()
+        media = tmp_path / "snapshots"
+        media.mkdir()
+        tl._media_path = str(media)
+        return tl
+
+    async def _create(self, tl, key_frame, **kwargs):
+        await tl._initialize_db()
+        now = dt_util.utcnow()
+        await tl.create_event(
+            start=now,
+            end=now + datetime.timedelta(minutes=1),
+            title="an event",
+            description="",
+            key_frame=key_frame,
+            camera_name="",
+            **kwargs,
+        )
+        await tl.load_events()
+        return tl.events[0]
+
+    async def test_outside_path_is_dropped(self, tl):
+        ev = await self._create(tl, "/config/secrets.yaml")
+        assert ev.key_frame == ""
+
+    async def test_traversal_path_is_dropped(self, tl):
+        ev = await self._create(tl, f"{tl._media_path}/../secrets.yaml")
+        assert ev.key_frame == ""
+
+    async def test_inside_path_is_preserved_verbatim(self, tl):
+        key_frame = f"{tl._media_path}/abc-camera0.jpg"
+        ev = await self._create(tl, key_frame)
+        assert ev.key_frame == key_frame
+
+    async def test_legacy_media_source_path_is_preserved_verbatim(self, tl):
+        key_frame = "/media/local/llmvision/snapshots/abc-camera0.jpg"
+        ev = await self._create(tl, key_frame)
+        assert ev.key_frame == key_frame
+
+    async def test_validation_can_be_disabled_for_migration(self, tl):
+        legacy = "/config/www/llmvision/abc.jpg"
+        ev = await self._create(tl, legacy, validate_key_frame=False)
+        assert ev.key_frame == legacy

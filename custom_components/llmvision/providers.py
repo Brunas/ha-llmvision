@@ -7,7 +7,6 @@ from homeassistant.core import HomeAssistant
 from functools import partial
 from typing import Any, cast
 import logging
-import inspect
 import re
 import json
 import base64
@@ -22,6 +21,7 @@ from .const import (
     CONF_AZURE_BASE_URL,
     CONF_AZURE_DEPLOYMENT,
     CONF_AZURE_VERSION,
+    CONF_ANTHROPIC_BASE_URL,
     CONF_CUSTOM_OPENAI_ENDPOINT,
     CONF_AWS_ACCESS_KEY_ID,
     CONF_AWS_SECRET_ACCESS_KEY,
@@ -200,14 +200,16 @@ class Request:
                 model=call.model,
             )
         except Exception as e:
-            _LOGGER.error(f"Provider factory failed for {provider_name}: {e}")
-            raise ServiceValidationError("invalid_provider")
+            _LOGGER.error(
+                "Provider factory failed for %s (%s)", provider_name, type(e).__name__
+            )
+            raise ServiceValidationError("invalid_provider") from None
 
         try:
             # Make call to provider
             response_text = await provider_instance.vision_request(call)
         except Exception as e:
-            _LOGGER.error(f"Provider {provider_name} failed: {e}")
+            _LOGGER.error("Provider %s failed (%s)", provider_name, type(e).__name__)
             # Try fallback if configured and not already tried
             if (
                 fallback_provider
@@ -220,13 +222,10 @@ class Request:
                 call.model = None
                 return await self.call(call, _is_fallback_retry=True)
             else:
-                error_message = str(e).strip() or e.__class__.__name__
-                raise ServiceValidationError(error_message) from e
+                raise ServiceValidationError("Provider request failed") from None
         # Handle Glimpse-v1 responses
         try:
-            _LOGGER.debug(
-                f"Provider: {provider_name}, Model: {call.model}, Response: {response_text}"
-            )
+            _LOGGER.debug("Provider %s returned a response", provider_name)
             _LOGGER.debug(f"Is Glimpse Model: {call.model_is_glimpse()}")
             if hasattr(call, "model_is_glimpse") and call.model_is_glimpse():
                 try:
@@ -243,7 +242,9 @@ class Request:
                             result["response_text"] = str(desc_val)
                         return result
                 except Exception as e:
-                    _LOGGER.debug(f"Ollama Glimpse JSON parse failed: {e}")
+                    _LOGGER.debug(
+                        "Ollama Glimpse JSON parse failed (%s)", type(e).__name__
+                    )
         except Exception:
             pass
 
@@ -266,7 +267,11 @@ class Request:
                 )
                 gen_title = await provider_instance.title_request(call)
         except Exception as e:
-            _LOGGER.error(f"Provider {provider_name} failed to generate title: {e}")
+            _LOGGER.error(
+                "Provider %s failed to generate title (%s)",
+                provider_name,
+                type(e).__name__,
+            )
             # Try fallback if configured and not already tried
             if (
                 fallback_provider
@@ -439,9 +444,7 @@ class Provider(ABC):
         self.model = model
         self.endpoint = endpoint
         self.request_timeout = self._resolve_request_timeout()
-        _LOGGER.debug(
-            f"Provider initialized: {self.__class__.__name__.title()}(model={self.model}, endpoint={self.endpoint})"
-        )
+        _LOGGER.debug("Provider initialized: %s", self.__class__.__name__)
 
     @abstractmethod
     async def _make_request(self, data: dict) -> str:
@@ -572,11 +575,9 @@ class Provider(ABC):
 
     async def _post(self, url: str, headers: dict, data: dict) -> dict:
         """Post data to url and return response data"""
-        _LOGGER.debug(f"Request data: {Request.sanitize_data(data)}")
-        # Sanitize url
-        san_url = re.sub(r"\?key=[^&]*", "", url)
+        # URLs, headers, payloads, responses and exceptions may contain secrets.
+        _LOGGER.debug("Sending provider request")
         try:
-            _LOGGER.debug(f"Posting to {san_url}")
             response = await self.session.post(
                 url,
                 headers=headers,
@@ -584,17 +585,21 @@ class Provider(ABC):
                 timeout=ClientTimeout(total=self.request_timeout),
             )
         except Exception as e:
-            raise ServiceValidationError(f"Request failed: {e}")
+            _LOGGER.error("Provider request failed (%s)", type(e).__name__)
+            raise ServiceValidationError("Provider request failed") from None
 
         if response.status != 200:
-            frame = inspect.stack()[1]
-            provider = frame.frame.f_locals["self"].__class__.__name__.lower()
-            parsed_response = await self._resolve_error(response, provider)
-            raise ServiceValidationError(parsed_response)
-        else:
-            response_data = await response.json()
-            _LOGGER.debug(f"Response data: {response_data}")
-            return response_data
+            _LOGGER.warning("Provider request failed (HTTP %s)", response.status)
+            raise ServiceValidationError(
+                f"Provider request failed (HTTP {response.status})"
+            )
+        try:
+            return await response.json()
+        except Exception as e:
+            _LOGGER.error("Provider response could not be read (%s)", type(e).__name__)
+            raise ServiceValidationError(
+                "Provider response could not be read"
+            ) from None
 
     async def _resolve_error(self, response, provider: str) -> str:
         """Translate response status to error message for both HTTP and SDK responses"""
@@ -607,8 +612,6 @@ class Provider(ABC):
                 full_response_text = json.dumps(response)
         except Exception:
             full_response_text = str(response)
-
-        _LOGGER.debug(f"[INFO] Full Response: {full_response_text}")
 
         # Try to parse JSON
         try:
@@ -720,12 +723,6 @@ class OpenAI(Provider):
     async def _make_request(self, data: dict) -> str:
         headers = self._generate_headers()
         url = self._get_request_url()
-
-        # Debug logging for OpenRouter
-        if "openrouter.ai" in url:
-            print(f"[OpenRouter DEBUG] URL: {url}")
-            print(f"[OpenRouter DEBUG] Headers: {headers}")
-            print(f"[OpenRouter DEBUG] Data: {Request.sanitize_data(data)}")
 
         response = await self._post(url=url, headers=headers, data=data)
         choices = response.get("choices") if isinstance(response, dict) else None
@@ -1090,10 +1087,39 @@ class AzureOpenAI(Provider):
         return True
 
 
+def _claude_thinking_support(model: str) -> tuple[bool, bool]:
+    """Return whether a Claude model supports manual or adaptive thinking."""
+    model = model.lower()
+    version_match = re.search(
+        r"claude-(?:opus|sonnet|haiku)-(\d+)(?:-(\d+))?",
+        model,
+    )
+    major = int(version_match.group(1)) if version_match else 0
+    minor = int(version_match.group(2) or 0) if version_match else 0
+    manual_thinking = (
+        "claude-3-7-sonnet" in model
+        or (major == 4 and minor <= 6)
+        or "mythos-preview" in model
+    )
+    adaptive_thinking = (
+        "fable" in model
+        or ("mythos" in model and "mythos-preview" not in model)
+        or major >= 5
+        or (major == 4 and minor >= 7)
+    )
+    return manual_thinking, adaptive_thinking
+
+
 class Anthropic(Provider):
 
-    def __init__(self, hass: HomeAssistant, api_key: str, model: str):
-        super().__init__(hass, api_key, model)
+    def __init__(
+        self,
+        hass: HomeAssistant,
+        api_key: str,
+        model: str,
+        endpoint={"base_url": ENDPOINT_ANTHROPIC},
+    ):
+        super().__init__(hass, api_key, model, endpoint=endpoint)
 
     def supports_structured_output(self) -> bool:
         """Return True if provider supports structured output."""
@@ -1106,12 +1132,32 @@ class Anthropic(Provider):
             "anthropic-version": VERSION_ANTHROPIC,
         }
 
+    def _get_request_url(self) -> str:
+        """Resolve the messages endpoint, honoring a custom API base if configured.
+
+        Accepts a bare host (``https://proxy.example.com``), a versioned base
+        (``.../v1``) or a full messages endpoint (``.../v1/messages``) and
+        normalizes it to the Anthropic ``/v1/messages`` path.
+        """
+        if isinstance(self.endpoint, dict):
+            url = self.endpoint.get("base_url") or ENDPOINT_ANTHROPIC
+        else:
+            url = self.endpoint or ENDPOINT_ANTHROPIC
+
+        if not isinstance(url, str) or not url.strip():
+            return ENDPOINT_ANTHROPIC
+
+        normalized_url = url.strip().rstrip("/")
+        if normalized_url.endswith("/messages"):
+            return normalized_url
+        if normalized_url.endswith("/v1"):
+            return f"{normalized_url}/messages"
+        return f"{normalized_url}/v1/messages"
+
     async def _make_request(self, data: dict) -> str:
         headers = self._generate_headers()
         response = await self._post(
-            url=ENDPOINT_ANTHROPIC,
-            headers=headers,
-            data=data,
+            url=self._get_request_url(), headers=headers, data=data
         )
 
         content = response.get("content")
@@ -1148,24 +1194,7 @@ class Anthropic(Provider):
             )
 
         budget = int(numeric_budget)
-        model = self.model.lower()
-        version_match = re.search(
-            r"claude-(?:opus|sonnet|haiku)-(\d+)(?:-(\d+))?",
-            model,
-        )
-        major = int(version_match.group(1)) if version_match else 0
-        minor = int(version_match.group(2) or 0) if version_match else 0
-        manual_thinking = (
-            "claude-3-7-sonnet" in model
-            or (major == 4 and minor <= 6)
-            or "mythos-preview" in model
-        )
-        adaptive_thinking = (
-            "fable" in model
-            or ("mythos" in model and "mythos-preview" not in model)
-            or major >= 5
-            or (major == 4 and minor >= 7)
-        )
+        manual_thinking, adaptive_thinking = _claude_thinking_support(self.model)
         tool_choice = payload.get("tool_choice") or {}
         forced_tool = tool_choice.get("type") in {"any", "tool"}
 
@@ -1342,9 +1371,7 @@ class Anthropic(Provider):
             "max_tokens": 1,
             "temperature": 0.5,
         }
-        await self._post(
-            url=f"https://api.anthropic.com/v1/messages", headers=header, data=payload
-        )
+        await self._post(url=self._get_request_url(), headers=header, data=payload)
 
 
 class Google(Provider):
@@ -1386,8 +1413,8 @@ class Google(Provider):
                 )
             response_text = content.get("parts")[0].get("text")
         except Exception as e:
-            _LOGGER.error(f"Error: {e}")
-            raise e
+            _LOGGER.error("Google request failed (%s)", type(e).__name__)
+            raise ServiceValidationError("Google request failed") from None
         return response_text
 
     def _prepare_vision_data(self, call: Any) -> dict:
@@ -1817,7 +1844,7 @@ class LocalAI(Provider):
             if response.status != 200:
                 raise ServiceValidationError("handshake_failed")
         except Exception:
-            raise ServiceValidationError("handshake_failed")
+            raise ServiceValidationError("handshake_failed") from None
 
     def supports_structured_output(self) -> bool:
         """LocalAI supports structured output via OpenAI-compatible JSON schema format."""
@@ -1864,20 +1891,29 @@ class Ollama(Provider):
 
     def _prepare_vision_data(self, call: Any) -> dict:
         default_parameters = self._get_default_parameters(call)
+        is_glimpse = call.model_is_glimpse()
+
+        messages = []
+
+        if not is_glimpse:
+            messages.append(
+                {
+                    "role": "system",
+                    "content": self._get_system_prompt(),
+                }
+            )
+
+        messages.append(
+            {
+                "role": "user",
+                "content": call.message if not is_glimpse else GLIMPSE_V1_INSTRUCTIONS,
+                "images": call.base64_images,
+            }
+        )
+
         payload = {
             "model": self.model,
-            "system": self._get_system_prompt() if not call.model_is_glimpse() else "",
-            "messages": [
-                {
-                    "role": "user",
-                    "content": (
-                        call.message
-                        if not call.model_is_glimpse()
-                        else GLIMPSE_V1_INSTRUCTIONS
-                    ),
-                    "images": call.base64_images,
-                },
-            ],
+            "messages": messages,
             "prompt": (),
             "images": call.base64_images,
             "stream": False,
@@ -1964,16 +2000,16 @@ class Ollama(Provider):
         protocol = "https" if self.endpoint.get("https") else "http"
 
         try:
-            _LOGGER.info(f"Checking connection to {protocol}://{ip_address}:{port}")
+            _LOGGER.info("Checking Ollama connection")
             response = await session.get(
                 f"{protocol}://{ip_address}:{port}/api/tags", headers={}
             )
-            _LOGGER.debug(f"Response: {response}")
+            _LOGGER.debug("Ollama connection response received")
             if response.status != 200:
                 raise ServiceValidationError("handshake_failed")
         except Exception as e:
-            _LOGGER.error(f"Error: {e}")
-            raise ServiceValidationError("handshake_failed")
+            _LOGGER.error("Ollama connection failed (%s)", type(e).__name__)
+            raise ServiceValidationError("handshake_failed") from None
 
 
 class AWSBedrock(Provider):
@@ -2006,6 +2042,14 @@ class AWSBedrock(Provider):
             "Authorization": "Bearer " + self.api_key,
         }
 
+    def _build_inference_config(self, max_tokens: int, temperature: Any) -> dict:
+        """Build the inference config supported by the configured model."""
+        inference_config: dict = {"maxTokens": max_tokens}
+        _, adaptive_thinking = _claude_thinking_support(self.model)
+        if not adaptive_thinking:
+            inference_config["temperature"] = temperature
+        return inference_config
+
     async def _make_request(self, data: dict) -> str:
 
         if self.use_bearer_token:
@@ -2025,20 +2069,7 @@ class AWSBedrock(Provider):
             if not isinstance(message, dict):
                 raise ServiceValidationError("invalid_response")
 
-            # Handle tool use response for structured output
-            message_content = message.get("content") or []
-            if not isinstance(message_content, list) or len(message_content) == 0:
-                return ""
-
-            content = message_content[0]
-            if not isinstance(content, dict):
-                raise ServiceValidationError("invalid_response")
-            tool_use = content.get("toolUse")
-            if isinstance(tool_use, dict):
-                # Extract the structured data from tool use
-                return json.dumps(tool_use.get("input", {}))
-            # Regular text response
-            return content.get("text", "")
+            return self._parse_message_content(message)
         else:
             # Use traditional IAM credentials with boto3
             response = await self.invoke_bedrock(model=self.model, data=data)
@@ -2050,24 +2081,31 @@ class AWSBedrock(Provider):
             if not isinstance(message, dict):
                 raise ServiceValidationError("invalid_response")
 
-            # Handle tool use response for structured output
-            message_content = message.get("content") or []
-            if not isinstance(message_content, list) or len(message_content) == 0:
-                return ""
+            return self._parse_message_content(message)
 
-            content = message_content[0]
-            if not isinstance(content, dict):
-                raise ServiceValidationError("invalid_response")
-            tool_use = content.get("toolUse")
+    def _parse_message_content(self, message: dict) -> str:
+        """Extract the response from all message content blocks."""
+        message_content = message.get("content") or []
+        if not isinstance(message_content, list) or len(message_content) == 0:
+            return ""
+
+        if not all(isinstance(block, dict) for block in message_content):
+            raise ServiceValidationError("invalid_response")
+
+        # Adaptive-thinking models return a reasoningContent block before the
+        # answer, so loop over all blocks instead of reading only the first
+        for block in message_content:
+            tool_use = block.get("toolUse")
             if isinstance(tool_use, dict):
                 # Extract the structured data from tool use
                 return json.dumps(tool_use.get("input", {}))
-            # Regular text response
-            return content.get("text", "")
+
+        # Regular text response
+        return "".join(block.get("text", "") for block in message_content)
 
     async def invoke_bedrock(self, model: str, data: dict) -> dict:
         """Post data to url and return response data"""
-        _LOGGER.debug(f"AWS Bedrock request data: {Request.sanitize_data(data)}")
+        _LOGGER.debug("Sending AWS Bedrock request")
 
         try:
             _LOGGER.info(f"Invoking Bedrock model {model} in {self.aws_region}")
@@ -2099,16 +2137,16 @@ class AWSBedrock(Provider):
             response = await self.hass.async_add_executor_job(
                 partial(client.converse, **converse_kwargs)
             )
-            _LOGGER.debug(f"AWS Bedrock call Response: {response}")
+            _LOGGER.debug("AWS Bedrock call completed")
 
         except Exception as e:
-            raise ServiceValidationError(f"Request failed: {e}")
+            _LOGGER.error("AWS Bedrock request failed (%s)", type(e).__name__)
+            raise ServiceValidationError("AWS Bedrock request failed") from None
 
         if response["ResponseMetadata"]["HTTPStatusCode"] != 200:
-            frame = inspect.stack()[1]
-            provider = frame.frame.f_locals["self"].__class__.__name__.lower()
-            parsed_response = await self._resolve_error(response, provider)
-            raise ServiceValidationError(parsed_response)
+            status = response["ResponseMetadata"]["HTTPStatusCode"]
+            _LOGGER.warning("AWS Bedrock request failed (HTTP %s)", status)
+            raise ServiceValidationError(f"AWS Bedrock request failed (HTTP {status})")
         else:
             # get observability data
             metrics = response.get("metrics")
@@ -2121,7 +2159,7 @@ class AWSBedrock(Provider):
                 f"AWS Bedrock call latency: {latency}ms inputTokens: {tokens_in} outputTokens: {tokens_out} totalTokens: {tokens_total}"
             )
             response_data = response.get("output")
-            _LOGGER.debug(f"AWS Bedrock call response data: {response_data}")
+            _LOGGER.debug("AWS Bedrock response received")
         return response_data
 
     def _prepare_vision_data(self, call: Any) -> dict:
@@ -2130,10 +2168,9 @@ class AWSBedrock(Provider):
         # We need to generate the correct format for the respective models
         payload = {
             "messages": [{"role": "user", "content": []}],
-            "inferenceConfig": {
-                "maxTokens": call.max_tokens,
-                "temperature": default_parameters.get("temperature"),
-            },
+            "inferenceConfig": self._build_inference_config(
+                call.max_tokens, default_parameters.get("temperature")
+            ),
         }
 
         # Bedrock converse API wants the raw bytes of the image
@@ -2205,10 +2242,9 @@ class AWSBedrock(Provider):
                 {"role": "user", "content": [{"text": title_prompt}]},
                 {"role": "user", "content": [{"text": call.message}]},
             ],
-            "inferenceConfig": {
-                "maxTokens": call.max_tokens,
-                "temperature": call.temperature,
-            },
+            "inferenceConfig": self._build_inference_config(
+                call.max_tokens, call.temperature
+            ),
         }
 
         # Add structured output support using tool definitions
@@ -2245,7 +2281,7 @@ class AWSBedrock(Provider):
     async def validate(self) -> None | ServiceValidationError:
         data = {
             "messages": [{"role": "user", "content": [{"text": "Hi"}]}],
-            "inferenceConfig": {"maxTokens": 10, "temperature": 0.5},
+            "inferenceConfig": self._build_inference_config(10, 0.5),
         }
         await self.invoke_bedrock(model=self.model, data=data)
 
@@ -2285,7 +2321,13 @@ class ProviderFactory:
 
         if provider_name == "Anthropic":
             return Anthropic(
-                hass, api_key=cast(str, config.get(CONF_API_KEY) or ""), model=model
+                hass,
+                api_key=cast(str, config.get(CONF_API_KEY) or ""),
+                model=model,
+                endpoint={
+                    "base_url": config.get(CONF_ANTHROPIC_BASE_URL)
+                    or ENDPOINT_ANTHROPIC
+                },
             )
 
         if provider_name == "Google":

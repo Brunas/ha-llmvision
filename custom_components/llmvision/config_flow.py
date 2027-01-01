@@ -30,6 +30,7 @@ from .const import (
     CONF_AZURE_VERSION,
     CONF_AZURE_BASE_URL,
     CONF_AZURE_DEPLOYMENT,
+    CONF_ANTHROPIC_BASE_URL,
     CONF_CUSTOM_OPENAI_ENDPOINT,
     CONF_RETENTION_TIME,
     CONF_TIMELINE_LANGUAGE,
@@ -58,6 +59,7 @@ from .const import (
     DEFAULT_MISTRAL_MODEL,
     ENDPOINT_OPENWEBUI,
     ENDPOINT_AZURE,
+    ENDPOINT_ANTHROPIC,
     ENDPOINT_OPENROUTER,
     CONF_CONTEXT_WINDOW,
     CONF_THINKING_BUDGET,
@@ -106,7 +108,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             "OpenWebUI": self.async_step_openwebui,
             "OpenRouter": self.async_step_openrouter,
             # TODO: Enable in next minor release (1.8.0).
-            # "Mistral": self.async_step_mistral,
+            # "Mistral": self.async_step_mistral,
         }
 
         step_method = provider_steps.get(provider)
@@ -280,7 +282,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         data=user_input,
                     )
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="localai",
                     data_schema=data_schema,
@@ -439,7 +441,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         title=f"Ollama ({user_input[CONF_IP_ADDRESS]})", data=user_input
                     )
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="ollama",
                     data_schema=data_schema,
@@ -569,7 +571,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         data=user_input,
                     )
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="openwebui",
                     data_schema=data_schema,
@@ -686,7 +688,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     # New config entry
                     return self.async_create_entry(title="OpenAI", data=user_input)
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="openai",
                     data_schema=data_schema,
@@ -823,7 +825,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     # New config entry
                     return self.async_create_entry(title="Azure", data=user_input)
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="azure",
                     data_schema=data_schema,
@@ -843,7 +845,11 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         {
                             vol.Required(CONF_API_KEY): selector(
                                 {"text": {"type": "password"}}
-                            )
+                            ),
+                            vol.Optional(
+                                CONF_ANTHROPIC_BASE_URL,
+                                default=ENDPOINT_ANTHROPIC,
+                            ): str,
                         }
                     ),
                     {"collapsed": False},
@@ -896,7 +902,12 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self.init_info = self._get_reconfigure_entry().data
             # Re-nest the flat config entry data into sections
             suggested = {
-                "connection_section": {CONF_API_KEY: self.init_info.get(CONF_API_KEY)},
+                "connection_section": {
+                    CONF_API_KEY: self.init_info.get(CONF_API_KEY),
+                    CONF_ANTHROPIC_BASE_URL: self.init_info.get(
+                        CONF_ANTHROPIC_BASE_URL, ENDPOINT_ANTHROPIC
+                    ),
+                },
                 "model_section": {
                     CONF_DEFAULT_MODEL: self.init_info.get(
                         CONF_DEFAULT_MODEL, DEFAULT_ANTHROPIC_MODEL
@@ -918,6 +929,10 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     self.hass,
                     api_key=user_input[CONF_API_KEY],
                     model=user_input[CONF_DEFAULT_MODEL],
+                    endpoint={
+                        "base_url": user_input.get(CONF_ANTHROPIC_BASE_URL)
+                        or ENDPOINT_ANTHROPIC
+                    },
                 )
                 await anthropic.validate()
                 # add the mode to user_input
@@ -934,7 +949,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         title="Anthropic Claude", data=user_input
                     )
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="anthropic",
                     data_schema=data_schema,
@@ -1045,7 +1060,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         title="Google Gemini", data=user_input
                     )
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="google",
                     data_schema=data_schema,
@@ -1155,7 +1170,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     # New config entry
                     return self.async_create_entry(title="Groq", data=user_input)
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="groq",
                     data_schema=data_schema,
@@ -1282,7 +1297,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         title="Custom OpenAI compatible Provider", data=user_input
                     )
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="custom_openai",
                     data_schema=data_schema,
@@ -1398,7 +1413,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         title="AWS Bedrock Provider", data=user_input
                     )
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="aws_bedrock",
                     data_schema=data_schema,
@@ -1413,7 +1428,6 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_settings(self, user_input=None):
         _LOGGER.debug("Settings step")
         domain_data = self.hass.data.get(DOMAIN) or {}
-        _LOGGER.debug(f"Domain data: {domain_data}")
         fallback_options = [{"label": "No Fallback", "value": "no_fallback"}]
         for entry_id, entry_data in domain_data.items():
             provider_label = entry_data.get(CONF_PROVIDER, entry_id)
@@ -1592,9 +1606,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 CONF_MEMORY_STRINGS: self.init_info.get(CONF_MEMORY_STRINGS),
             },
         }
-        _LOGGER.debug(f"Suggested values: {suggested}, adding to schema...")
         data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
-        _LOGGER.debug(f"Data schema after suggestions: {data_schema}")
 
         if user_input is not None:
             user_input[CONF_PROVIDER] = self.init_info[CONF_PROVIDER]
@@ -1739,7 +1751,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     # New config entry
                     return self.async_create_entry(title="OpenRouter", data=user_input)
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="openrouter",
                     data_schema=data_schema,
@@ -1832,7 +1844,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 else:
                     return self.async_create_entry(title="Mistral", data=user_input)
             except ServiceValidationError as e:
-                _LOGGER.error(f"Validation failed: {e}")
+                _LOGGER.error("Provider validation failed (%s)", type(e).__name__)
                 return self.async_show_form(
                     step_id="mistral",
                     data_schema=data_schema,

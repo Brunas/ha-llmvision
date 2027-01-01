@@ -58,6 +58,7 @@ from custom_components.llmvision.const import (
     DEFAULT_TITLE_PROMPT,
     DEFAULT_MISTRAL_MODEL,
     ENDPOINT_MISTRAL,
+    GLIMPSE_V1_INSTRUCTIONS
 )
 
 
@@ -1026,6 +1027,51 @@ class TestOllama:
 
             assert ollama._model_supports_thinking() is False
 
+    def test_prepare_vision_data_includes_system_message(self, coverage_hass):
+        """Test system prompt is included as the first chat message."""
+        ollama = Ollama(
+            coverage_hass,
+            "",
+            "qwen3-vl:8b-instruct",
+            endpoint={
+                "ip_address": "localhost",
+                "port": "11434",
+                "https": False,
+            },
+        )
+
+        payload = ollama._prepare_vision_data(make_coverage_call())
+
+        assert "system" not in payload
+        assert payload["messages"][0] == {
+            "role": "system",
+            "content": "system",
+        }
+        assert payload["messages"][1]["role"] == "user"
+
+    def test_prepare_vision_data_skips_system_message_for_glimpse(
+        self, coverage_hass
+    ):
+        """Test Glimpse models do not receive a system message."""
+        ollama = Ollama(
+            coverage_hass,
+            "",
+            "llava",
+            endpoint={
+                "ip_address": "localhost",
+                "port": "11434",
+                "https": False,
+            },
+        )
+
+        call = make_coverage_call(model_is_glimpse=lambda: True)
+        payload = ollama._prepare_vision_data(call)
+
+        assert "system" not in payload
+        assert payload["messages"][0]["role"] == "user"
+        assert payload["messages"][0]["content"] == GLIMPSE_V1_INSTRUCTIONS
+
+
 
 class TestAWSBedrock:
     """Test AWSBedrock provider class."""
@@ -1433,6 +1479,128 @@ async def test_request_call_generate_title_and_fallback_coverage(
 
 
 @pytest.mark.anyio
+async def test_provider_post_never_exposes_endpoint_credentials(coverage_hass, caplog):
+    import logging
+
+    url = "https://user:password@example.test/path?key=google-secret&authSig=signed-secret"
+    with caplog.at_level(logging.DEBUG, logger="custom_components.llmvision"):
+        provider = OpenAI(
+            coverage_hass, "api-secret", "gpt-4", endpoint={"base_url": url}
+        )
+        provider.session.post = AsyncMock(
+            side_effect=RuntimeError(f"request failed: {url}")
+        )
+        with pytest.raises(ServiceValidationError) as exc:
+            await provider._post(url, {}, {})
+    provider.session.post.assert_awaited_once()
+    assert provider.session.post.await_args.args[0] == url
+    for secret in ("password", "google-secret", "signed-secret"):
+        assert secret not in caplog.text
+        assert secret not in str(exc.value)
+    assert exc.value.__suppress_context__
+
+
+@pytest.mark.anyio
+async def test_provider_post_does_not_log_request_or_response_data(
+    coverage_hass, caplog
+):
+    import logging
+
+    url = "https://user:password@example.test/path-secret?other=1&key=query-secret#fragment-secret"
+    headers = {"Authorization": "Bearer header-secret"}
+    payload = {"prompt": "payload-secret"}
+    response = Mock(
+        status=200, json=AsyncMock(return_value={"text": "response-secret"})
+    )
+    with caplog.at_level(logging.DEBUG, logger="custom_components.llmvision"):
+        provider = OpenAI(
+            coverage_hass, "api-secret", "model", endpoint={"base_url": url}
+        )
+        provider.session.post = AsyncMock(return_value=response)
+        assert await provider._post(url, headers, payload) == {
+            "text": "response-secret"
+        }
+        provider.session.post.assert_awaited_once()
+        assert provider.session.post.await_args.args[0] == url
+        error_response = Mock(
+            status=401,
+            text=AsyncMock(return_value='{"error":{"message":"body-secret"}}'),
+        )
+        provider.session.post = AsyncMock(return_value=error_response)
+        with pytest.raises(ServiceValidationError, match="HTTP 401") as exc:
+            await provider._post(url, headers, payload)
+        error_response.text.assert_not_awaited()
+    for secret in (
+        "password",
+        "path-secret",
+        "query-secret",
+        "fragment-secret",
+        "header-secret",
+        "payload-secret",
+        "response-secret",
+        "body-secret",
+        "api-secret",
+    ):
+        assert secret not in caplog.text
+        assert secret not in str(exc.value)
+
+
+@pytest.mark.anyio
+async def test_provider_and_bedrock_exception_tracebacks_are_safe(
+    monkeypatch, coverage_hass, caplog
+):
+    import logging
+    import traceback
+
+    coverage_hass.config_entries.async_entries.return_value = []
+    request = Request(coverage_hass, "message", 10, 0.2)
+    request.base64_images = ["aW1n"]
+    request.filenames = ["frame"]
+    failing_provider = Mock(
+        vision_request=AsyncMock(side_effect=RuntimeError("provider-secret"))
+    )
+    monkeypatch.setattr(ProviderFactory, "create", lambda **kwargs: failing_provider)
+    bedrock = AWSBedrock(coverage_hass, "aws-id", "aws-secret", "us-east-1", "model")
+    coverage_hass.async_add_executor_job = AsyncMock(
+        side_effect=RuntimeError("aws-error-secret")
+    )
+    bedrock_payload = {"messages": [{"text": "payload-secret"}]}
+    with caplog.at_level(logging.DEBUG, logger="custom_components.llmvision"):
+        with pytest.raises(ServiceValidationError) as provider_exc:
+            await request.call(make_coverage_call())
+        with pytest.raises(ServiceValidationError) as bedrock_exc:
+            await bedrock.invoke_bedrock("model", bedrock_payload)
+    rendered = "".join(traceback.format_exception(provider_exc.value)) + "".join(
+        traceback.format_exception(bedrock_exc.value)
+    )
+    for secret in (
+        "provider-secret",
+        "aws-secret",
+        "aws-error-secret",
+        "payload-secret",
+    ):
+        assert secret not in caplog.text
+        assert secret not in rendered
+
+
+@pytest.mark.anyio
+async def test_openrouter_does_not_print_authorization(coverage_hass, capsys):
+    provider = OpenAI(
+        coverage_hass,
+        "openrouter-secret",
+        "model",
+        endpoint={"base_url": "https://openrouter.ai/api/v1/chat/completions"},
+    )
+    provider._post = AsyncMock(
+        return_value={"choices": [{"message": {"content": "ok"}}]}
+    )
+    assert await provider._make_request({}) == "ok"
+    captured = capsys.readouterr()
+    assert "openrouter-secret" not in captured.out + captured.err
+    assert "Authorization" not in captured.out + captured.err
+
+
+@pytest.mark.anyio
 async def test_provider_post_success_and_errors_coverage(coverage_hass):
     provider = OpenAI(coverage_hass, "k", "gpt-4")
 
@@ -1446,18 +1614,21 @@ async def test_provider_post_success_and_errors_coverage(coverage_hass):
     fail_response.text = AsyncMock(return_value='{"error":{"message":"bad"}}')
     provider.session.post = AsyncMock(return_value=fail_response)
 
-    frame = SimpleNamespace(frame=SimpleNamespace(f_locals={"self": provider}))
-    with pytest.MonkeyPatch.context() as monkeypatch_ctx:
-        monkeypatch_ctx.setattr(
-            "custom_components.llmvision.providers.inspect.stack",
-            lambda: [None, frame],
-        )
-        with pytest.raises(ServiceValidationError):
-            await provider._post("https://x", {}, {})
+    with pytest.raises(ServiceValidationError, match="HTTP 400"):
+        await provider._post("https://x", {}, {})
 
     provider.session.post = AsyncMock(side_effect=RuntimeError("down"))
     with pytest.raises(ServiceValidationError):
         await provider._post("https://x", {}, {})
+
+    ok_response.json = AsyncMock(side_effect=RuntimeError("url?key=json-secret"))
+    provider.session.post = AsyncMock(return_value=ok_response)
+    with pytest.raises(
+        ServiceValidationError, match="Provider response could not be read"
+    ) as exc:
+        await provider._post("https://x", {}, {})
+    assert "json-secret" not in str(exc.value)
+    assert exc.value.__suppress_context__
 
 
 @pytest.mark.anyio
@@ -1485,14 +1656,8 @@ async def test_aws_invoke_bedrock_success_and_error_coverage(coverage_hass):
         "error": {"message": "bad"},
     }
     coverage_hass.async_add_executor_job = AsyncMock(side_effect=[client, bad])
-    frame = SimpleNamespace(frame=SimpleNamespace(f_locals={"self": provider}))
-    with pytest.MonkeyPatch.context() as monkeypatch_ctx:
-        monkeypatch_ctx.setattr(
-            "custom_components.llmvision.providers.inspect.stack",
-            lambda: [None, frame],
-        )
-        with pytest.raises(ServiceValidationError):
-            await provider.invoke_bedrock("m", {"messages": [], "inferenceConfig": {}})
+    with pytest.raises(ServiceValidationError):
+        await provider.invoke_bedrock("m", {"messages": [], "inferenceConfig": {}})
 
 
 @pytest.mark.anyio
@@ -2039,7 +2204,7 @@ async def test_request_call_error_and_title_fallback_branches(
         "create",
         lambda **kwargs: DummyProvider(fail_vision=True),
     )
-    with pytest.raises(ServiceValidationError, match="vision failed"):
+    with pytest.raises(ServiceValidationError, match="Provider request failed"):
         await req.call(make_coverage_call())
 
     # Glimpse parse failure exercises nested exception handling.

@@ -24,6 +24,9 @@ CONF_AZURE_BASE_URL = "azure_base_url"
 CONF_AZURE_DEPLOYMENT = "azure_deployment"
 CONF_AZURE_VERSION = "azure_version"
 
+# Anthropic specific
+CONF_ANTHROPIC_BASE_URL = "anthropic_base_url"
+
 # AWS specific
 CONF_AWS_ACCESS_KEY_ID = "aws_access_key_id"
 CONF_AWS_SECRET_ACCESS_KEY = "aws_secret_access_key"
@@ -34,6 +37,7 @@ CONF_CUSTOM_OPENAI_ENDPOINT = "custom_openai_endpoint"
 
 # Timeline
 CONF_RETENTION_TIME = "retention_time"
+KEY_FRAME_PATH = f"/media/{DOMAIN}/snapshots"
 
 # Settings
 CONF_TIMELINE_LANGUAGE = "timeline_language"
@@ -51,7 +55,6 @@ CONF_MEMORY_STRINGS = "memory_strings"
 
 # Dispatcher signals
 SIGNAL_TIMELINE_UPDATED = f"{DOMAIN}_timeline_updated"
-
 
 # SERVICE CALL CONSTANTS
 MESSAGE = "message"

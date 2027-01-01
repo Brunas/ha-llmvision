@@ -27,12 +27,16 @@
                         "data": {
                             "default_model": "默认模型",
                             "temperature": "温度",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "推理努力",
+                            "think": "思考"
                         },
                         "data_description": {
                             "default_model": "当未指定其他模型时使用的默认模型。",
                             "temperature": "控制输出的随机性。较低的值使输出更确定。",
-                            "top_p": "控制输出的多样性。较低的值使输出更集中。"
+                            "top_p": "控制输出的多样性。较低的值使输出更集中。",
+                            "reasoning_effort": "控制发送到端点的 reasoning_effort 参数。默认省略该参数；None 会显式发送 'none'。",
+                            "think": "控制发送到端点的 think 参数。默认省略该参数；Off/On 会显式发送 false/true。"
                         }
                     }
                 }
@@ -135,12 +139,14 @@
                         "data": {
                             "default_model": "默认模型",
                             "temperature": "温度",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "推理努力"
                         },
                         "data_description": {
                             "default_model": "当未指定其他模型时使用的默认模型。",
                             "temperature": "控制输出的随机性。较低的值使输出更确定。",
-                            "top_p": "控制输出的多样性。较低的值使输出更集中。"
+                            "top_p": "控制输出的多样性。较低的值使输出更集中。",
+                            "reasoning_effort": "控制发送到端点的 reasoning_effort 参数。默认省略该参数；None 会显式发送 'none'。"
                         }
                     }
                 }
@@ -223,12 +229,14 @@
                         "data": {
                             "default_model": "默认模型",
                             "temperature": "温度",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "推理努力"
                         },
                         "data_description": {
                             "default_model": "当未指定其他模型时使用的默认模型。",
                             "temperature": "控制输出的随机性。较低的值使输出更确定。",
-                            "top_p": "控制输出的多样性。较低的值使输出更集中。"
+                            "top_p": "控制输出的多样性。较低的值使输出更集中。",
+                            "reasoning_effort": "控制发送到端点的 reasoning_effort 参数。默认省略该参数；None 会显式发送 'none'。"
                         }
                     }
                 }
@@ -362,7 +370,7 @@
                             "default_model": "当未指定其他模型时使用的默认模型。",
                             "temperature": "控制输出的随机性。较低的值使输出更确定。",
                             "top_p": "控制输出的多样性。较低的值使输出更集中。",
-                            "reasoning_effort": "控制支持它的模型的推理工作。"
+                            "reasoning_effort": "控制发送到端点的 reasoning_effort 参数。默认省略该参数；None 会显式发送 'none'。"
                         }
                     }
                 }

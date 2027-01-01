@@ -1179,3 +1179,134 @@ class TestOpenAICompatibleThinkingConfigFlow:
         assert normalize_think_option(" TRUE ") == "true"
         assert normalize_think_option("false") == "false"
         assert normalize_think_option("invalid") == "default"
+
+    @pytest.mark.asyncio
+    async def test_openrouter_azure_groq_localai_reconfigure_defaults_and_updates(
+        self, build_flow
+    ):
+        cases = [
+            (
+                "openrouter",
+                "custom_components.llmvision.config_flow.OpenAI",
+                {
+                    CONF_PROVIDER: "OpenRouter",
+                    CONF_API_KEY: "secret",
+                    CONF_DEFAULT_MODEL: "openai/gpt-5.4",
+                    CONF_REASONING_EFFORT: "low",
+                },
+                {
+                    "connection_section": {CONF_API_KEY: "secret"},
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "openai/gpt-5.4",
+                        CONF_TEMPERATURE: 0.5,
+                        CONF_TOP_P: 0.9,
+                        CONF_REASONING_EFFORT: "none",
+                    },
+                },
+                {"reasoning_effort": "low"},
+                {CONF_REASONING_EFFORT: "none"},
+            ),
+            (
+                "azure",
+                "custom_components.llmvision.config_flow.AzureOpenAI",
+                {
+                    CONF_PROVIDER: "Azure",
+                    CONF_API_KEY: "secret",
+                    CONF_AZURE_BASE_URL: "https://example.openai.azure.com/",
+                    CONF_AZURE_DEPLOYMENT: "dep",
+                    CONF_AZURE_VERSION: VERSION_AZURE,
+                    CONF_DEFAULT_MODEL: "gpt-5.4",
+                },
+                {
+                    "connection_section": {
+                        CONF_API_KEY: "secret",
+                        CONF_AZURE_BASE_URL: "https://example.openai.azure.com/",
+                        CONF_AZURE_DEPLOYMENT: "dep",
+                        CONF_AZURE_VERSION: VERSION_AZURE,
+                    },
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "gpt-5.4",
+                        CONF_TEMPERATURE: 0.5,
+                        CONF_TOP_P: 0.9,
+                        CONF_REASONING_EFFORT: "high",
+                    },
+                },
+                {"reasoning_effort": "default"},
+                {CONF_REASONING_EFFORT: "high"},
+            ),
+            (
+                "groq",
+                "custom_components.llmvision.config_flow.Groq",
+                {
+                    CONF_PROVIDER: "Groq",
+                    CONF_API_KEY: "secret",
+                    CONF_DEFAULT_MODEL: "qwen/qwen3.6-27b",
+                },
+                {
+                    "connection_section": {CONF_API_KEY: "secret"},
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "qwen/qwen3.6-27b",
+                        CONF_TEMPERATURE: 0.5,
+                        CONF_TOP_P: 0.9,
+                        CONF_REASONING_EFFORT: "none",
+                    },
+                },
+                {"reasoning_effort": "default"},
+                {CONF_REASONING_EFFORT: "none"},
+            ),
+            (
+                "localai",
+                "custom_components.llmvision.config_flow.LocalAI",
+                {
+                    CONF_PROVIDER: "LocalAI",
+                    CONF_IP_ADDRESS: "127.0.0.1",
+                    CONF_PORT: 8080,
+                    CONF_HTTPS: False,
+                    CONF_DEFAULT_MODEL: "qwen3.5",
+                },
+                {
+                    "connection_section": {
+                        CONF_IP_ADDRESS: "127.0.0.1",
+                        CONF_PORT: 8080,
+                        CONF_HTTPS: False,
+                    },
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "qwen3.5",
+                        CONF_TEMPERATURE: 0.5,
+                        CONF_TOP_P: 0.9,
+                        CONF_REASONING_EFFORT: "low",
+                        CONF_THINK: "false",
+                    },
+                },
+                {"reasoning_effort": "default", "think": "default"},
+                {CONF_REASONING_EFFORT: "low", CONF_THINK: "false"},
+            ),
+        ]
+
+        for (
+            step_name,
+            patch_target,
+            existing_data,
+            user_input,
+            expected_suggested,
+            expected_updates,
+        ) in cases:
+            existing_entry = Mock(data=existing_data)
+            flow = build_flow(source=config_entries.SOURCE_RECONFIGURE)
+            flow._get_reconfigure_entry = Mock(return_value=existing_entry)
+
+            form_result = await getattr(flow, f"async_step_{step_name}")()
+            assert form_result["type"] == "form"
+            suggested = flow.add_suggested_values_to_schema.call_args.args[1][
+                "model_section"
+            ]
+            for key, expected_val in expected_suggested.items():
+                assert suggested[key] == expected_val
+
+            provider_instance = Mock(validate=AsyncMock())
+            with patch(patch_target, return_value=provider_instance):
+                result = await getattr(flow, f"async_step_{step_name}")(user_input)
+
+            assert result["type"] == "update"
+            for key, expected_val in expected_updates.items():
+                assert result["data_updates"][key] == expected_val

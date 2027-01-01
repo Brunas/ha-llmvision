@@ -27,12 +27,16 @@
                         "data": {
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Ræsonnement indsats",
+                            "think": "Tænkning"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen der bruges, når ingen anden model er valgt.",
                             "temperature": "Styrer tilfældigheden i output. Lavere værdier giver mere forudsigelige svar.",
-                            "top_p": "Styrer variationen i output. Lavere værdier giver mere fokuserede svar."
+                            "top_p": "Styrer variationen i output. Lavere værdier giver mere fokuserede svar.",
+                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'.",
+                            "think": "Styrer parameteren think, der sendes til slutpunktet. Standard udelader parameteren; Off/On sender eksplicit false/true."
                         }
                     }
                 }
@@ -135,12 +139,14 @@
                         "data": {
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Ræsonnement indsats"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen der bruges, når ingen anden model er valgt.",
                             "temperature": "Styrer tilfældigheden i output.",
-                            "top_p": "Styrer variationen i output."
+                            "top_p": "Styrer variationen i output.",
+                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'."
                         }
                     }
                 }
@@ -281,12 +287,14 @@
                         "data": {
                             "default_model": "Standardmodel",
                             "temperature": "Temperatur",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Ræsonnement indsats"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen, der skal bruges, når ingen anden model er angivet.",
                             "temperature": "Styrer tilfældigheden af ​​output. Lavere værdier gør output mere deterministisk.",
-                            "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret."
+                            "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret.",
+                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'."
                         }
                     }
                 }
@@ -420,7 +428,7 @@
                             "default_model": "Standardmodellen, der skal bruges, når ingen anden model er angivet.",
                             "temperature": "Styrer tilfældigheden af ​​output. Lavere værdier gør output mere deterministisk.",
                             "top_p": "Styrer mangfoldigheden af ​​output. Lavere værdier gør output mere fokuseret.",
-                            "reasoning_effort": "Styrer ræsonnementindsatsen for modeller, der understøtter det."
+                            "reasoning_effort": "Styrer parameteren reasoning_effort, der sendes til slutpunktet. Standard udelader parameteren; None sender eksplicit 'none'."
                         }
                     }
                 }

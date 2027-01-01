@@ -27,12 +27,16 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Resonerande ansträngning",
+                            "think": "Tänkande"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
-                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar."
+                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
+                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'.",
+                            "think": "Styr parametern think som skickas till slutpunkten. Standard utelämnar parametern; Off/On skickar uttryckligen false/true."
                         }
                     }
                 }
@@ -135,12 +139,14 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Resonerande ansträngning"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
-                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar."
+                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
+                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'."
                         }
                     }
                 }
@@ -223,12 +229,14 @@
                         "data": {
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
-                            "top_p": "Top P"
+                            "top_p": "Top P",
+                            "reasoning_effort": "Resonerande ansträngning"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
-                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar."
+                            "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
+                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'."
                         }
                     }
                 }
@@ -362,7 +370,7 @@
                             "default_model": "Standardmodellen som används om ingen annan anges.",
                             "temperature": "Styr slumpmässigheten i svaret. Lägre värden ger mer deterministiska svar.",
                             "top_p": "Styr mångfalden i svaret. Lägre värden ger mer fokuserade svar.",
-                            "reasoning_effort": "Styr resonemanget för modeller som stödjer det."
+                            "reasoning_effort": "Styr parametern reasoning_effort som skickas till slutpunkten. Standard utelämnar parametern; None skickar uttryckligen 'none'."
                         }
                     }
                 }

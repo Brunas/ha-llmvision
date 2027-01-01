@@ -11,6 +11,7 @@ from custom_components.llmvision.providers import (
     Provider,
     OpenAI,
     OpenAICompatible,
+    OpenRouter,
     AzureOpenAI,
     Anthropic,
     Google,
@@ -2865,6 +2866,136 @@ class TestOpenAICompatibleThinking:
         assert "think" not in vision_payload
         assert "reasoning_effort" not in text_payload
         assert "think" not in text_payload
+
+
+class TestProviderSpecificThinkingParameters:
+    """Tests for reasoning_effort and think across OpenRouter, Azure, Groq, and LocalAI."""
+
+    def test_openrouter_factory_and_vendor_model_reasoning_effort(self, coverage_hass):
+        provider = ProviderFactory.create(
+            coverage_hass,
+            "OpenRouter",
+            {CONF_API_KEY: "k"},
+            "openai/gpt-5.4",
+        )
+        assert isinstance(provider, OpenRouter)
+        assert isinstance(provider, OpenAI)
+
+        # Unset/default omits reasoning_effort and never sends think
+        coverage_hass.data[DOMAIN]["provider_openai"] = {
+            CONF_PROVIDER: "OpenRouter",
+            CONF_API_KEY: "k",
+            CONF_REASONING_EFFORT: "default",
+            CONF_THINK: "true",
+        }
+        vision = provider._prepare_vision_data(make_coverage_call())
+        text = provider._prepare_text_data(make_coverage_call())
+        assert "reasoning_effort" not in vision
+        assert "think" not in vision
+        assert "reasoning_effort" not in text
+        assert "think" not in text
+
+        # Explicit effort (including "none") is forwarded for vendor/model IDs
+        for effort in ("none", "medium", "xhigh"):
+            coverage_hass.data[DOMAIN]["provider_openai"][CONF_REASONING_EFFORT] = effort
+            vision = provider._prepare_vision_data(make_coverage_call())
+            text = provider._prepare_text_data(make_coverage_call())
+            assert vision["reasoning_effort"] == effort
+            assert text["reasoning_effort"] == effort
+            assert "think" not in vision
+            assert "think" not in text
+
+    def test_azure_reasoning_effort_only(self, coverage_hass):
+        provider = AzureOpenAI(
+            coverage_hass,
+            "k",
+            "gpt-5.4",
+            endpoint={
+                "base_url": "https://{base_url}/{deployment}?api-version={api_version}",
+                "endpoint": "ep",
+                "deployment": "dep",
+                "api_version": "2025-04-01-preview",
+            },
+        )
+
+        # Default/unset omits reasoning_effort
+        coverage_hass.data[DOMAIN]["provider_openai"] = {
+            CONF_PROVIDER: "Azure",
+            CONF_API_KEY: "k",
+            CONF_THINK: "true",
+        }
+        vision = provider._prepare_vision_data(make_coverage_call())
+        text = provider._prepare_text_data(make_coverage_call())
+        assert "reasoning_effort" not in vision
+        assert "think" not in vision
+        assert "reasoning_effort" not in text
+        assert "think" not in text
+
+        # Explicit effort is included, think is still excluded
+        coverage_hass.data[DOMAIN]["provider_openai"][CONF_REASONING_EFFORT] = "high"
+        vision = provider._prepare_vision_data(make_coverage_call())
+        text = provider._prepare_text_data(make_coverage_call())
+        assert vision["reasoning_effort"] == "high"
+        assert text["reasoning_effort"] == "high"
+        assert "think" not in vision
+        assert "think" not in text
+
+    def test_groq_reasoning_effort_only(self, coverage_hass):
+        provider = Groq(coverage_hass, "k", "qwen/qwen3.6-27b")
+
+        # Default/unset omits reasoning_effort
+        coverage_hass.data[DOMAIN]["provider_openai"] = {
+            CONF_PROVIDER: "Groq",
+            CONF_API_KEY: "k",
+            CONF_REASONING_EFFORT: "default",
+            CONF_THINK: "true",
+        }
+        vision = provider._prepare_vision_data(make_coverage_call())
+        text = provider._prepare_text_data(make_coverage_call())
+        assert "reasoning_effort" not in vision
+        assert "think" not in vision
+        assert "reasoning_effort" not in text
+        assert "think" not in text
+
+        # Explicit effort ("none" or level) is included, think is excluded
+        coverage_hass.data[DOMAIN]["provider_openai"][CONF_REASONING_EFFORT] = "none"
+        vision = provider._prepare_vision_data(make_coverage_call())
+        text = provider._prepare_text_data(make_coverage_call())
+        assert vision["reasoning_effort"] == "none"
+        assert text["reasoning_effort"] == "none"
+        assert "think" not in vision
+        assert "think" not in text
+
+    def test_localai_reasoning_effort_and_think(self, coverage_hass):
+        provider = LocalAI(
+            coverage_hass,
+            "",
+            "qwen3.5",
+            endpoint={"ip_address": "127.0.0.1", "port": 8080, "https": False},
+        )
+
+        # Default/unset omits both
+        coverage_hass.data[DOMAIN]["provider_openai"] = {
+            CONF_PROVIDER: "LocalAI",
+            CONF_REASONING_EFFORT: "default",
+            CONF_THINK: "default",
+        }
+        vision = provider._prepare_vision_data(make_coverage_call())
+        text = provider._prepare_text_data(make_coverage_call())
+        assert "reasoning_effort" not in vision
+        assert "think" not in vision
+        assert "reasoning_effort" not in text
+        assert "think" not in text
+
+        # Explicit effort and think are both included
+        coverage_hass.data[DOMAIN]["provider_openai"][CONF_REASONING_EFFORT] = "low"
+        coverage_hass.data[DOMAIN]["provider_openai"][CONF_THINK] = "false"
+        vision = provider._prepare_vision_data(make_coverage_call())
+        text = provider._prepare_text_data(make_coverage_call())
+        assert vision["reasoning_effort"] == "low"
+        assert vision["think"] is False
+        assert text["reasoning_effort"] == "low"
+        assert text["think"] is False
 
 
 if __name__ == "__main__":

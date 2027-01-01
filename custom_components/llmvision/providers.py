@@ -463,6 +463,52 @@ class Provider(ABC):
         """Return True if provider supports structured output."""
         return False
 
+    @staticmethod
+    def _normalize_optional_reasoning_effort(value: Any) -> str | None:
+        """Normalize reasoning effort; return None when unset/default to omit from payload."""
+        if value is None:
+            return None
+        effort = str(value).strip().lower()
+        if effort in ("", "default"):
+            return None
+        allowed = {"none", "minimal", "low", "medium", "high", "xhigh"}
+        return effort if effort in allowed else None
+
+    @staticmethod
+    def _normalize_optional_think(value: Any) -> bool | None:
+        """Normalize think setting; return None when unset/default to omit from payload."""
+        if value is None:
+            return None
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            normalized = value.strip().lower()
+            if normalized in ("", "default"):
+                return None
+            if normalized == "true":
+                return True
+            if normalized == "false":
+                return False
+        return None
+
+    def _apply_optional_thinking_parameters(
+        self, payload: dict, call: Any, *, include_think: bool = False
+    ) -> None:
+        """Pass configured reasoning_effort (and optionally think) directly to payload."""
+        domain_data = self.hass.data.get(DOMAIN) or {}
+        config = domain_data.get(call.provider) or {}
+
+        reasoning_effort = self._normalize_optional_reasoning_effort(
+            config.get(CONF_REASONING_EFFORT)
+        )
+        if reasoning_effort is not None:
+            payload["reasoning_effort"] = reasoning_effort
+
+        if include_think:
+            think = self._normalize_optional_think(config.get(CONF_THINK))
+            if think is not None:
+                payload["think"] = think
+
     def _get_default_parameters(self, call: Any) -> dict:
         """Get default parameters from config entry"""
         entry_id = call.provider
@@ -812,50 +858,26 @@ class OpenAICompatible(OpenAI):
     """OpenAI-compatible provider (Custom OpenAI, OpenWebUI) that passes configured
     reasoning_effort and think parameters through for any model."""
 
-    @staticmethod
-    def _normalize_optional_reasoning_effort(value: Any) -> str | None:
-        """Normalize reasoning effort; return None when unset/default to omit from payload."""
-        if value is None:
-            return None
-        effort = str(value).strip().lower()
-        if effort in ("", "default"):
-            return None
-        allowed = {"none", "minimal", "low", "medium", "high", "xhigh"}
-        return effort if effort in allowed else None
-
-    @staticmethod
-    def _normalize_optional_think(value: Any) -> bool | None:
-        """Normalize think setting; return None when unset/default to omit from payload."""
-        if value is None:
-            return None
-        if isinstance(value, bool):
-            return value
-        if isinstance(value, str):
-            normalized = value.strip().lower()
-            if normalized in ("", "default"):
-                return None
-            if normalized == "true":
-                return True
-            if normalized == "false":
-                return False
-        return None
-
     def _apply_thinking_parameters(
         self, payload: dict, call: Any, default_parameters: dict
     ) -> None:
         """Pass configured reasoning_effort and think parameters directly to payload."""
-        domain_data = self.hass.data.get(DOMAIN) or {}
-        config = domain_data.get(call.provider) or {}
+        self._apply_optional_thinking_parameters(payload, call, include_think=True)
 
-        reasoning_effort = self._normalize_optional_reasoning_effort(
-            config.get(CONF_REASONING_EFFORT)
+
+class OpenRouter(OpenAI):
+    """OpenRouter provider that forwards reasoning_effort for any vendor/model ID."""
+
+    def __init__(self, hass: HomeAssistant, api_key: str, model: str):
+        super().__init__(
+            hass, api_key, model, endpoint={"base_url": ENDPOINT_OPENROUTER}
         )
-        if reasoning_effort is not None:
-            payload["reasoning_effort"] = reasoning_effort
 
-        think = self._normalize_optional_think(config.get(CONF_THINK))
-        if think is not None:
-            payload["think"] = think
+    def _apply_thinking_parameters(
+        self, payload: dict, call: Any, default_parameters: dict
+    ) -> None:
+        """Pass configured reasoning_effort directly without gpt-5 prefix filtering."""
+        self._apply_optional_thinking_parameters(payload, call, include_think=False)
 
 
 class Mistral(OpenAI):
@@ -939,6 +961,7 @@ class AzureOpenAI(Provider):
             payload["max_completion_tokens"] = call.max_tokens
         else:
             payload["max_tokens"] = call.max_tokens
+        self._apply_optional_thinking_parameters(payload, call, include_think=False)
         for image, filename in zip(call.base64_images, call.filenames):
             tag = (
                 ("Image " + str(call.base64_images.index(image) + 1))
@@ -1015,6 +1038,8 @@ class AzureOpenAI(Provider):
             payload["max_completion_tokens"] = call.max_tokens
         else:
             payload["max_tokens"] = call.max_tokens
+
+        self._apply_optional_thinking_parameters(payload, call, include_think=False)
 
         # Add structured output format if requested
         if call.response_format == "json" and call.structure:
@@ -1546,6 +1571,8 @@ class Groq(Provider):
             "top_p": default_parameters.get("top_p"),
         }
 
+        self._apply_optional_thinking_parameters(payload, call, include_think=False)
+
         payload["messages"].insert(
             0, {"role": "system", "content": self._get_system_prompt()}
         )
@@ -1588,6 +1615,8 @@ class Groq(Provider):
             "temperature": default_parameters.get("temperature"),
             "top_p": default_parameters.get("top_p"),
         }
+
+        self._apply_optional_thinking_parameters(payload, call, include_think=False)
 
         # Add structured output format if requested
         if call.response_format == "json" and call.structure:
@@ -1679,6 +1708,7 @@ class LocalAI(Provider):
             "temperature": default_parameters.get("temperature"),
             "top_p": default_parameters.get("top_p"),
         }
+        self._apply_optional_thinking_parameters(payload, call, include_think=True)
         for image, filename in zip(call.base64_images, call.filenames):
             tag = (
                 ("Image " + str(call.base64_images.index(image) + 1))
@@ -1746,6 +1776,8 @@ class LocalAI(Provider):
             "temperature": default_parameters.get("temperature"),
             "top_p": default_parameters.get("top_p"),
         }
+
+        self._apply_optional_thinking_parameters(payload, call, include_think=True)
 
         # Add structured output support (OpenAI-compatible)
         if call.response_format == "json" and call.structure:
@@ -2330,11 +2362,10 @@ class ProviderFactory:
             )
 
         if provider_name == "OpenRouter":
-            return OpenAI(
+            return OpenRouter(
                 hass,
                 api_key=cast(str, config.get(CONF_API_KEY) or ""),
                 model=model,
-                endpoint={"base_url": ENDPOINT_OPENROUTER},
             )
 
         if provider_name == "Mistral":

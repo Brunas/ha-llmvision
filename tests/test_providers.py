@@ -1546,6 +1546,40 @@ async def test_provider_post_does_not_log_request_or_response_data(
 
 
 @pytest.mark.anyio
+async def test_provider_post_logs_allowlisted_request_params(coverage_hass, caplog):
+    import logging
+
+    payload = {
+        "model": "qwen3.5:27b",
+        "messages": [{"role": "user", "content": "private-prompt-content"}],
+        "reasoning_effort": "none",
+        "think": False,
+        "temperature": 0.5,
+        "top_p": 0.9,
+        "max_completion_tokens": 3000,
+    }
+    response = Mock(status=200, json=AsyncMock(return_value={"choices": []}))
+    with caplog.at_level(logging.DEBUG, logger="custom_components.llmvision"):
+        provider = OpenAICompatible(
+            coverage_hass, "api-secret", "qwen3.5:27b", endpoint={"base_url": "https://example.test/v1"}
+        )
+        provider.session.post = AsyncMock(return_value=response)
+        await provider._post(
+            "https://example.test/v1/chat/completions",
+            {"Authorization": "Bearer api-secret"},
+            payload,
+        )
+
+    assert "Sending provider request (OpenAICompatible)" in caplog.text
+    assert "'model': 'qwen3.5:27b'" in caplog.text
+    assert "'reasoning_effort': 'none'" in caplog.text
+    assert "'think': False" in caplog.text
+    assert "'max_completion_tokens': 3000" in caplog.text
+    assert "private-prompt-content" not in caplog.text
+    assert "api-secret" not in caplog.text
+
+
+@pytest.mark.anyio
 async def test_provider_and_bedrock_exception_tracebacks_are_safe(
     monkeypatch, coverage_hass, caplog
 ):

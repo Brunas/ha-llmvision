@@ -573,10 +573,54 @@ class Provider(ABC):
         data = self._prepare_text_data(call)
         return await self._make_request(data)
 
+    @staticmethod
+    def _summarize_request_params(data: dict) -> dict[str, Any]:
+        """Return an allowlisted summary of non-sensitive request parameters for debug logging."""
+        if not isinstance(data, dict):
+            return {}
+        summary: dict[str, Any] = {}
+        for key in (
+            "model",
+            "reasoning_effort",
+            "think",
+            "thinking",
+            "temperature",
+            "top_p",
+            "max_tokens",
+            "max_completion_tokens",
+            "stream",
+            "keep_alive",
+        ):
+            if key in data:
+                summary[key] = data[key]
+        if isinstance(data.get("options"), dict):
+            ollama_options = {
+                k: data["options"][k]
+                for k in ("temperature", "top_p", "num_predict", "num_ctx")
+                if k in data["options"]
+            }
+            if ollama_options:
+                summary["options"] = ollama_options
+        if isinstance(data.get("generationConfig"), dict):
+            gen_cfg = {
+                k: data["generationConfig"][k]
+                for k in ("temperature", "topP", "maxOutputTokens", "thinkingConfig")
+                if k in data["generationConfig"]
+            }
+            if gen_cfg:
+                summary["generationConfig"] = gen_cfg
+        summary["payload_keys"] = sorted(str(k) for k in data.keys())
+        return summary
+
     async def _post(self, url: str, headers: dict, data: dict) -> dict:
         """Post data to url and return response data"""
-        # URLs, headers, payloads, responses and exceptions may contain secrets.
-        _LOGGER.debug("Sending provider request")
+        # URLs, headers, message/image contents, responses and exceptions may contain secrets;
+        # only log an allowlisted summary of non-sensitive request parameters.
+        _LOGGER.debug(
+            "Sending provider request (%s): %s",
+            self.__class__.__name__,
+            self._summarize_request_params(data),
+        )
         try:
             response = await self.session.post(
                 url,

@@ -573,207 +573,10 @@ class Provider(ABC):
         data = self._prepare_text_data(call)
         return await self._make_request(data)
 
-    @staticmethod
-    def _summarize_request_params(data: dict) -> dict[str, Any]:
-        """Return an allowlisted summary of non-sensitive request parameters for debug logging."""
-        if not isinstance(data, dict):
-            return {}
-        summary: dict[str, Any] = {}
-        for key in (
-            "model",
-            "reasoning_effort",
-            "think",
-            "thinking",
-            "temperature",
-            "top_p",
-            "max_tokens",
-            "max_completion_tokens",
-            "stream",
-            "keep_alive",
-        ):
-            if key in data:
-                summary[key] = data[key]
-        if isinstance(data.get("options"), dict):
-            ollama_options = {
-                k: data["options"][k]
-                for k in ("temperature", "top_p", "num_predict", "num_ctx")
-                if k in data["options"]
-            }
-            if ollama_options:
-                summary["options"] = ollama_options
-        if isinstance(data.get("generationConfig"), dict):
-            gen_cfg = {
-                k: data["generationConfig"][k]
-                for k in ("temperature", "topP", "maxOutputTokens", "thinkingConfig")
-                if k in data["generationConfig"]
-            }
-            if gen_cfg:
-                summary["generationConfig"] = gen_cfg
-        if isinstance(data.get("messages"), list):
-            allowed_roles = {"system", "developer", "user", "assistant", "tool"}
-            roles: list[str] = []
-            text_parts = 0
-            image_parts = 0
-            for msg in data["messages"]:
-                if not isinstance(msg, dict):
-                    continue
-                role = str(msg.get("role", "")).lower()
-                roles.append(role if role in allowed_roles else "other")
-                content = msg.get("content")
-                if isinstance(content, str):
-                    text_parts += 1
-                elif isinstance(content, list):
-                    for part in content:
-                        if not isinstance(part, dict):
-                            continue
-                        part_type = str(part.get("type", "")).lower()
-                        if "image" in part_type or "image_url" in part:
-                            image_parts += 1
-                        else:
-                            text_parts += 1
-                if isinstance(msg.get("images"), list):
-                    image_parts += len(msg["images"])
-            summary["messages_summary"] = {
-                "count": len(data["messages"]),
-                "roles": roles,
-                "text_parts": text_parts,
-                "image_parts": image_parts,
-            }
-        elif isinstance(data.get("contents"), list):
-            text_parts = 0
-            image_parts = 0
-            for item in data["contents"]:
-                if not isinstance(item, dict) or not isinstance(item.get("parts"), list):
-                    continue
-                for part in item["parts"]:
-                    if not isinstance(part, dict):
-                        continue
-                    if "inline_data" in part or "inlineData" in part or "file_data" in part:
-                        image_parts += 1
-                    elif "text" in part:
-                        text_parts += 1
-            summary["contents_summary"] = {
-                "count": len(data["contents"]),
-                "text_parts": text_parts,
-                "image_parts": image_parts,
-            }
-        summary["payload_keys"] = sorted(str(k) for k in data.keys())
-        return summary
-
-    @staticmethod
-    def _summarize_response_metadata(response_data: Any) -> dict[str, Any]:
-        """Return safe structural/numeric response metadata for debug logging (no content text)."""
-        if not isinstance(response_data, dict):
-            return {}
-        summary: dict[str, Any] = {}
-
-        def _safe_token_reason(value: Any) -> str | None:
-            if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]{1,40}", value):
-                return value
-            return None
-
-        def _extract_numeric_dict(mapping: Any) -> dict[str, Any]:
-            if not isinstance(mapping, dict):
-                return {}
-            out: dict[str, Any] = {}
-            for k, v in mapping.items():
-                if isinstance(v, int) and not isinstance(v, bool):
-                    out[str(k)] = v
-                elif isinstance(v, dict):
-                    nested = {
-                        str(nk): nv
-                        for nk, nv in v.items()
-                        if isinstance(nv, int) and not isinstance(nv, bool)
-                    }
-                    if nested:
-                        out[str(k)] = nested
-            return out
-
-        # OpenAI / OpenRouter / Groq / Azure / LocalAI / OpenAICompatible
-        choices = response_data.get("choices")
-        if isinstance(choices, list):
-            summary["choices_count"] = len(choices)
-            if choices and isinstance(choices[0], dict):
-                first_choice = choices[0]
-                reason = _safe_token_reason(first_choice.get("finish_reason"))
-                if reason is not None:
-                    summary["finish_reason"] = reason
-                message = first_choice.get("message")
-                if isinstance(message, dict):
-                    content = message.get("content")
-                    if isinstance(content, str):
-                        summary["content_len"] = len(content)
-                    elif isinstance(content, list):
-                        summary["content_parts"] = len(content)
-                    elif content is None:
-                        summary["content_len"] = None
-                    for reasoning_key in ("reasoning_content", "reasoning", "thinking"):
-                        reasoning_val = message.get(reasoning_key)
-                        if isinstance(reasoning_val, str):
-                            summary[f"{reasoning_key}_len"] = len(reasoning_val)
-                    if isinstance(message.get("tool_calls"), list):
-                        summary["tool_calls_count"] = len(message["tool_calls"])
-
-        # Ollama
-        ollama_msg = response_data.get("message")
-        if isinstance(ollama_msg, dict):
-            reason = _safe_token_reason(response_data.get("done_reason"))
-            if reason is not None:
-                summary["done_reason"] = reason
-            if isinstance(ollama_msg.get("content"), str):
-                summary["content_len"] = len(ollama_msg["content"])
-            if isinstance(ollama_msg.get("thinking"), str):
-                summary["thinking_len"] = len(ollama_msg["thinking"])
-            for count_key in ("prompt_eval_count", "eval_count"):
-                val = response_data.get(count_key)
-                if isinstance(val, int) and not isinstance(val, bool):
-                    summary[count_key] = val
-
-        # Anthropic
-        if isinstance(response_data.get("content"), list):
-            reason = _safe_token_reason(response_data.get("stop_reason"))
-            if reason is not None:
-                summary["stop_reason"] = reason
-            text_len = 0
-            thinking_len = 0
-            for block in response_data["content"]:
-                if not isinstance(block, dict):
-                    continue
-                if isinstance(block.get("text"), str):
-                    text_len += len(block["text"])
-                if isinstance(block.get("thinking"), str):
-                    thinking_len += len(block["thinking"])
-            summary["content_blocks"] = len(response_data["content"])
-            summary["content_len"] = text_len
-            if thinking_len:
-                summary["thinking_len"] = thinking_len
-
-        # Google
-        candidates = response_data.get("candidates")
-        if isinstance(candidates, list):
-            summary["candidates_count"] = len(candidates)
-            if candidates and isinstance(candidates[0], dict):
-                reason = _safe_token_reason(candidates[0].get("finishReason"))
-                if reason is not None:
-                    summary["finish_reason"] = reason
-
-        usage = _extract_numeric_dict(
-            response_data.get("usage") or response_data.get("usageMetadata")
-        )
-        if usage:
-            summary["usage"] = usage
-
-        return summary
-
     async def _post(self, url: str, headers: dict, data: dict) -> dict:
         """Post data to url and return response data"""
-        # URLs, headers, message/image contents, responses and exceptions may contain secrets;
-        # only log an allowlisted summary of non-sensitive request parameters and response metadata.
-        _LOGGER.debug(
-            "Sending provider request (%s): %s",
-            self.__class__.__name__,
-            self._summarize_request_params(data),
-        )
+        # URLs, headers, payloads, responses and exceptions may contain secrets.
+        _LOGGER.debug("Sending provider request")
         try:
             response = await self.session.post(
                 url,
@@ -791,20 +594,12 @@ class Provider(ABC):
                 f"Provider request failed (HTTP {response.status})"
             )
         try:
-            response_data = await response.json()
+            return await response.json()
         except Exception as e:
             _LOGGER.error("Provider response could not be read (%s)", type(e).__name__)
             raise ServiceValidationError(
                 "Provider response could not be read"
             ) from None
-        response_summary = self._summarize_response_metadata(response_data)
-        if response_summary:
-            _LOGGER.debug(
-                "Provider response metadata (%s): %s",
-                self.__class__.__name__,
-                response_summary,
-            )
-        return response_data
 
     async def _resolve_error(self, response, provider: str) -> str:
         """Translate response status to error message for both HTTP and SDK responses"""

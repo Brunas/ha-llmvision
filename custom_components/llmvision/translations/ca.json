@@ -60,7 +60,7 @@
                             "default_model": "Model predeterminat",
                             "temperature": "Temperatura",
                             "top_p": "Top P",
-                            "think": "Pensa"
+                            "think": "Pensament"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
@@ -257,7 +257,7 @@
                             "temperature": "Temperatura",
                             "top_p": "Top P",
                             "reasoning_effort": "Esforç de raonament",
-                            "think": "Pensa"
+                            "think": "Pensament"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",
@@ -323,7 +323,7 @@
                             "temperature": "Temperatura",
                             "top_p": "Top P",
                             "reasoning_effort": "Esforç de raonament",
-                            "think": "Pensa"
+                            "think": "Pensament"
                         },
                         "data_description": {
                             "default_model": "El model predeterminat que s'utilitzarà quan no s'especifiqui cap altre model.",

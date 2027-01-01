@@ -60,7 +60,7 @@
                             "default_model": "Predvolený model",
                             "temperature": "Teplota",
                             "top_p": "Top P",
-                            "think": "Premýšľajte"
+                            "think": "Myslenie"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
@@ -257,7 +257,7 @@
                             "temperature": "Teplota",
                             "top_p": "Top P",
                             "reasoning_effort": "Rozumné úsilie",
-                            "think": "Premýšľajte"
+                            "think": "Myslenie"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",
@@ -323,7 +323,7 @@
                             "temperature": "Teplota",
                             "top_p": "Top P",
                             "reasoning_effort": "Rozumné úsilie",
-                            "think": "Premýšľajte"
+                            "think": "Myslenie"
                         },
                         "data_description": {
                             "default_model": "Predvolený model, ktorý sa použije, ak nie je špecifikovaný iný.",

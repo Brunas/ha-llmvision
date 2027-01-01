@@ -60,7 +60,7 @@
                             "default_model": "Domyślny model",
                             "temperature": "Temperatura",
                             "top_p": "Top P",
-                            "think": "Myśleć"
+                            "think": "Myślenie"
                         },
                         "data_description": {
                             "default_model": "Domyślny model do użycia, gdy nie określono innego modelu.",
@@ -257,7 +257,7 @@
                             "temperature": "Temperatura",
                             "top_p": "Top P",
                             "reasoning_effort": "Rozumny wysiłek",
-                            "think": "Myśleć"
+                            "think": "Myślenie"
                         },
                         "data_description": {
                             "default_model": "Domyślny model do użycia, gdy nie określono innego modelu.",
@@ -323,7 +323,7 @@
                             "temperature": "Temperatura",
                             "top_p": "Top P",
                             "reasoning_effort": "Rozumny wysiłek",
-                            "think": "Myśleć"
+                            "think": "Myślenie"
                         },
                         "data_description": {
                             "default_model": "Domyślny model do użycia, gdy nie określono innego modelu.",

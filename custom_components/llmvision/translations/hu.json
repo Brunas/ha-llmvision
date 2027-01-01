@@ -60,7 +60,7 @@
                             "default_model": "Alapértelmezett modell",
                             "temperature": "Hőmérséklet",
                             "top_p": "Magmintavétel",
-                            "think": "Gondol"
+                            "think": "Gondolkodás"
                         },
                         "data_description": {
                             "default_model": "Az alapértelmezettként használt modell, ha nincs másik megadva.",
@@ -257,7 +257,7 @@
                             "temperature": "Hőmérséklet",
                             "top_p": "Magmintavétel",
                             "reasoning_effort": "Okoskodási erőfeszítés",
-                            "think": "Gondol"
+                            "think": "Gondolkodás"
                         },
                         "data_description": {
                             "default_model": "Az alapértelmezettként használt modell, ha nincs másik megadva.",
@@ -323,7 +323,7 @@
                             "temperature": "Hőmérséklet",
                             "top_p": "Magmintavétel",
                             "reasoning_effort": "Okoskodási erőfeszítés",
-                            "think": "Gondol"
+                            "think": "Gondolkodás"
                         },
                         "data_description": {
                             "default_model": "Az alapértelmezettként használt modell, ha nincs másik megadva.",

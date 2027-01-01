@@ -60,7 +60,7 @@
                             "default_model": "Modelo padrão",
                             "temperature": "Temperatura",
                             "top_p": "Parte superior P",
-                            "think": "Pensar"
+                            "think": "Pensamento"
                         },
                         "data_description": {
                             "default_model": "O modelo padrão a ser usado quando nenhum outro modelo for especificado.",
@@ -257,7 +257,7 @@
                             "temperature": "Temperatura",
                             "top_p": "Parte superior P",
                             "reasoning_effort": "Esforço de raciocínio",
-                            "think": "Pensar"
+                            "think": "Pensamento"
                         },
                         "data_description": {
                             "default_model": "O modelo padrão a ser usado quando nenhum outro modelo for especificado.",
@@ -323,7 +323,7 @@
                             "temperature": "Temperatura",
                             "top_p": "Parte superior P",
                             "reasoning_effort": "Esforço de raciocínio",
-                            "think": "Pensar"
+                            "think": "Pensamento"
                         },
                         "data_description": {
                             "default_model": "O modelo padrão a ser usado quando nenhum outro modelo for especificado.",

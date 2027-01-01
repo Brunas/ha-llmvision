@@ -60,7 +60,7 @@
                             "default_model": "Modello predefinito",
                             "temperature": "Temperatura",
                             "top_p": "Superiore P",
-                            "think": "Pensare"
+                            "think": "Pensiero"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
@@ -257,7 +257,7 @@
                             "temperature": "Temperatura",
                             "top_p": "Superiore P",
                             "reasoning_effort": "Sforzo di ragionamento",
-                            "think": "Pensare"
+                            "think": "Pensiero"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",
@@ -323,7 +323,7 @@
                             "temperature": "Temperatura",
                             "top_p": "Superiore P",
                             "reasoning_effort": "Sforzo di ragionamento",
-                            "think": "Pensare"
+                            "think": "Pensiero"
                         },
                         "data_description": {
                             "default_model": "Il modello predefinito da utilizzare quando non viene specificato nessun altro modello.",

@@ -60,7 +60,7 @@
                             "default_model": "デフォルトモデル",
                             "temperature": "温度",
                             "top_p": "トップP",
-                            "think": "考える"
+                            "think": "思考"
                         },
                         "data_description": {
                             "default_model": "他のモデルが指定されていない場合に使用するデフォルトのモデル。",
@@ -257,7 +257,7 @@
                             "temperature": "温度",
                             "top_p": "トップP",
                             "reasoning_effort": "推論の努力",
-                            "think": "考える"
+                            "think": "思考"
                         },
                         "data_description": {
                             "default_model": "他のモデルが指定されていない場合に使用するデフォルトのモデル。",
@@ -323,7 +323,7 @@
                             "temperature": "温度",
                             "top_p": "トップP",
                             "reasoning_effort": "推論の努力",
-                            "think": "考える"
+                            "think": "思考"
                         },
                         "data_description": {
                             "default_model": "他のモデルが指定されていない場合に使用するデフォルトのモデル。",

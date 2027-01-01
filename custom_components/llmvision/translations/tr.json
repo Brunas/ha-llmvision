@@ -60,7 +60,7 @@
                             "default_model": "Varsayılan model",
                             "temperature": "Sıcaklık",
                             "top_p": "Top P",
-                            "think": "Düşünmek"
+                            "think": "Düşünme"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
@@ -257,7 +257,7 @@
                             "temperature": "Sıcaklık",
                             "top_p": "Top P",
                             "reasoning_effort": "Muhakeme çabası",
-                            "think": "Düşünmek"
+                            "think": "Düşünme"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",
@@ -323,7 +323,7 @@
                             "temperature": "Sıcaklık",
                             "top_p": "Top P",
                             "reasoning_effort": "Muhakeme çabası",
-                            "think": "Düşünmek"
+                            "think": "Düşünme"
                         },
                         "data_description": {
                             "default_model": "Başka bir model belirtilmediğinde kullanılacak varsayılan model.",

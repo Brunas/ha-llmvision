@@ -60,7 +60,7 @@
                             "default_model": "Standardmodell",
                             "temperature": "Temperatur",
                             "top_p": "Top P",
-                            "think": "Tänka"
+                            "think": "Tänkande"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
@@ -257,7 +257,7 @@
                             "temperature": "Temperatur",
                             "top_p": "Top P",
                             "reasoning_effort": "Resonerande ansträngning",
-                            "think": "Tänka"
+                            "think": "Tänkande"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",
@@ -323,7 +323,7 @@
                             "temperature": "Temperatur",
                             "top_p": "Top P",
                             "reasoning_effort": "Resonerande ansträngning",
-                            "think": "Tänka"
+                            "think": "Tänkande"
                         },
                         "data_description": {
                             "default_model": "Standardmodellen som används om ingen annan anges.",

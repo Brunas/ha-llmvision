@@ -1041,191 +1041,130 @@ class TestKeepAliveValidation:
             flow._validate_keep_alive("")
 
 
-class TestOpenAICompatibleThinkingConfigFlow:
-    """Tests for reasoning_effort and think options in OpenWebUI and Custom OpenAI flows."""
+class TestOptionalThinkingConfigFlow:
+    """Parameterized tests for reasoning_effort and think options in provider config flows."""
 
     @pytest.mark.asyncio
-    async def test_openwebui_setup_saves_reasoning_effort_and_think(self, build_flow):
-        flow = build_flow(init_info={CONF_PROVIDER: "OpenWebUI"})
+    @pytest.mark.parametrize(
+        ("step_name", "provider_label", "connection_section", "expected_saved"),
+        [
+            pytest.param(
+                "openwebui",
+                "OpenWebUI",
+                {
+                    CONF_API_KEY: "secret",
+                    CONF_IP_ADDRESS: "openwebui.local",
+                    CONF_PORT: 3000,
+                    CONF_HTTPS: True,
+                },
+                {CONF_REASONING_EFFORT: "none", CONF_THINK: "false"},
+                id="openwebui",
+            ),
+            pytest.param(
+                "custom_openai",
+                "Custom OpenAI",
+                {
+                    CONF_API_KEY: "secret",
+                    CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
+                },
+                {CONF_REASONING_EFFORT: "high", CONF_THINK: "true"},
+                id="custom_openai",
+            ),
+        ],
+    )
+    async def test_setup_saves_thinking_options(
+        self, build_flow, step_name, provider_label, connection_section, expected_saved
+    ):
+        flow = build_flow(init_info={CONF_PROVIDER: provider_label})
         user_input = {
-            "connection_section": {
-                CONF_API_KEY: "secret",
-                CONF_IP_ADDRESS: "openwebui.local",
-                CONF_PORT: 3000,
-                CONF_HTTPS: True,
-            },
+            "connection_section": connection_section,
             "model_section": {
                 CONF_DEFAULT_MODEL: "qwen3.5:27b",
                 CONF_TEMPERATURE: 0.5,
                 CONF_TOP_P: 0.9,
-                CONF_REASONING_EFFORT: "none",
-                CONF_THINK: "false",
+                **expected_saved,
             },
         }
-        provider_instance = Mock(validate=AsyncMock())
-
         with patch(
             "custom_components.llmvision.config_flow.OpenAI",
-            return_value=provider_instance,
+            return_value=Mock(validate=AsyncMock()),
         ):
-            result = await flow.async_step_openwebui(user_input)
+            result = await getattr(flow, f"async_step_{step_name}")(user_input)
 
-        assert result["type"] == "create_entry"
-        assert result["data"][CONF_REASONING_EFFORT] == "none"
-        assert result["data"][CONF_THINK] == "false"
+        assert (
+            result["type"],
+            {k: result["data"][k] for k in expected_saved},
+        ) == ("create_entry", expected_saved)
 
     @pytest.mark.asyncio
-    async def test_custom_openai_setup_saves_reasoning_effort_and_think(
-        self, build_flow
-    ):
-        flow = build_flow(init_info={CONF_PROVIDER: "Custom OpenAI"})
-        user_input = {
-            "connection_section": {
-                CONF_API_KEY: "secret",
-                CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
-            },
-            "model_section": {
-                CONF_DEFAULT_MODEL: "qwen3.5:27b",
-                CONF_TEMPERATURE: 0.5,
-                CONF_TOP_P: 0.9,
-                CONF_REASONING_EFFORT: "high",
-                CONF_THINK: "true",
-            },
-        }
-        provider_instance = Mock(validate=AsyncMock())
-
-        with patch(
-            "custom_components.llmvision.config_flow.OpenAI",
-            return_value=provider_instance,
-        ):
-            result = await flow.async_step_custom_openai(user_input)
-
-        assert result["type"] == "create_entry"
-        assert result["data"][CONF_REASONING_EFFORT] == "high"
-        assert result["data"][CONF_THINK] == "true"
-
-    @pytest.mark.asyncio
-    async def test_openwebui_reconfigure_updates_reasoning_effort_and_think(
-        self, build_flow
-    ):
-        existing_entry = Mock(
-            data={
-                CONF_PROVIDER: "OpenWebUI",
-                CONF_API_KEY: "old-secret",
-                CONF_IP_ADDRESS: "openwebui.local",
-                CONF_PORT: 3000,
-                CONF_HTTPS: False,
-                CONF_DEFAULT_MODEL: "gemma3:4b",
-                CONF_THINK: True,
-            }
-        )
-        flow = build_flow(source=config_entries.SOURCE_RECONFIGURE)
-        flow._get_reconfigure_entry = Mock(return_value=existing_entry)
-
-        form_result = await flow.async_step_openwebui()
-        assert form_result["type"] == "form"
-        assert form_result["step_id"] == "openwebui"
-        suggested = flow.add_suggested_values_to_schema.call_args.args[1]
-        assert suggested["model_section"][CONF_REASONING_EFFORT] == "default"
-        assert suggested["model_section"][CONF_THINK] == "true"
-
-        user_input = {
-            "connection_section": {
-                CONF_API_KEY: "new-secret",
-                CONF_IP_ADDRESS: "openwebui.local",
-                CONF_PORT: 3000,
-                CONF_HTTPS: True,
-            },
-            "model_section": {
-                CONF_DEFAULT_MODEL: "qwen3.5:27b",
-                CONF_TEMPERATURE: 0.4,
-                CONF_TOP_P: 0.8,
-                CONF_REASONING_EFFORT: "medium",
-                CONF_THINK: "false",
-            },
-        }
-        provider_instance = Mock(validate=AsyncMock())
-
-        with patch(
-            "custom_components.llmvision.config_flow.OpenAI",
-            return_value=provider_instance,
-        ):
-            result = await flow.async_step_openwebui(user_input)
-
-        assert result["type"] == "update"
-        assert result["entry"] is existing_entry
-        assert result["data_updates"][CONF_REASONING_EFFORT] == "medium"
-        assert result["data_updates"][CONF_THINK] == "false"
-
-    @pytest.mark.asyncio
-    async def test_custom_openai_reconfigure_updates_reasoning_effort_and_think(
-        self, build_flow
-    ):
-        existing_entry = Mock(
-            data={
-                CONF_PROVIDER: "Custom OpenAI",
-                CONF_API_KEY: "old-secret",
-                CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
-                CONF_DEFAULT_MODEL: "custom-model",
-            }
-        )
-        flow = build_flow(source=config_entries.SOURCE_RECONFIGURE)
-        flow._get_reconfigure_entry = Mock(return_value=existing_entry)
-
-        form_result = await flow.async_step_custom_openai()
-        assert form_result["type"] == "form"
-        assert form_result["step_id"] == "custom_openai"
-        suggested = flow.add_suggested_values_to_schema.call_args.args[1]
-        assert suggested["model_section"][CONF_REASONING_EFFORT] == "default"
-        assert suggested["model_section"][CONF_THINK] == "default"
-
-        user_input = {
-            "connection_section": {
-                CONF_API_KEY: "new-secret",
-                CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
-            },
-            "model_section": {
-                CONF_DEFAULT_MODEL: "qwen3.5:27b",
-                CONF_TEMPERATURE: 0.3,
-                CONF_TOP_P: 0.85,
-                CONF_REASONING_EFFORT: "none",
-                CONF_THINK: "default",
-            },
-        }
-        provider_instance = Mock(validate=AsyncMock())
-
-        with patch(
-            "custom_components.llmvision.config_flow.OpenAI",
-            return_value=provider_instance,
-        ):
-            result = await flow.async_step_custom_openai(user_input)
-
-        assert result["type"] == "update"
-        assert result["entry"] is existing_entry
-        assert result["data_updates"][CONF_REASONING_EFFORT] == "none"
-        assert result["data_updates"][CONF_THINK] == "default"
-
-    def test_normalize_helpers(self):
-        assert normalize_reasoning_effort_option(None) == "default"
-        assert normalize_reasoning_effort_option("default") == "default"
-        assert normalize_reasoning_effort_option(" NONE ") == "none"
-        assert normalize_reasoning_effort_option("xhigh") == "xhigh"
-        assert normalize_reasoning_effort_option("invalid") == "default"
-
-        assert normalize_think_option(None) == "default"
-        assert normalize_think_option("default") == "default"
-        assert normalize_think_option(True) == "true"
-        assert normalize_think_option(False) == "false"
-        assert normalize_think_option(" TRUE ") == "true"
-        assert normalize_think_option("false") == "false"
-        assert normalize_think_option("invalid") == "default"
-
-    @pytest.mark.asyncio
-    async def test_openrouter_azure_groq_localai_reconfigure_defaults_and_updates(
-        self, build_flow
-    ):
-        cases = [
-            (
+    @pytest.mark.parametrize(
+        (
+            "step_name",
+            "patch_target",
+            "existing_data",
+            "user_input",
+            "expected_suggested",
+            "expected_updates",
+        ),
+        [
+            pytest.param(
+                "openwebui",
+                "custom_components.llmvision.config_flow.OpenAI",
+                {
+                    CONF_PROVIDER: "OpenWebUI",
+                    CONF_API_KEY: "old-secret",
+                    CONF_IP_ADDRESS: "openwebui.local",
+                    CONF_PORT: 3000,
+                    CONF_HTTPS: False,
+                    CONF_DEFAULT_MODEL: "gemma3:4b",
+                    CONF_THINK: True,
+                },
+                {
+                    "connection_section": {
+                        CONF_API_KEY: "new-secret",
+                        CONF_IP_ADDRESS: "openwebui.local",
+                        CONF_PORT: 3000,
+                        CONF_HTTPS: True,
+                    },
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "qwen3.5:27b",
+                        CONF_TEMPERATURE: 0.4,
+                        CONF_TOP_P: 0.8,
+                        CONF_REASONING_EFFORT: "medium",
+                        CONF_THINK: "false",
+                    },
+                },
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "true"},
+                {CONF_REASONING_EFFORT: "medium", CONF_THINK: "false"},
+                id="openwebui",
+            ),
+            pytest.param(
+                "custom_openai",
+                "custom_components.llmvision.config_flow.OpenAI",
+                {
+                    CONF_PROVIDER: "Custom OpenAI",
+                    CONF_API_KEY: "old-secret",
+                    CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
+                    CONF_DEFAULT_MODEL: "custom-model",
+                },
+                {
+                    "connection_section": {
+                        CONF_API_KEY: "new-secret",
+                        CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
+                    },
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "qwen3.5:27b",
+                        CONF_TEMPERATURE: 0.3,
+                        CONF_TOP_P: 0.85,
+                        CONF_REASONING_EFFORT: "none",
+                        CONF_THINK: "default",
+                    },
+                },
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "default"},
+                {CONF_REASONING_EFFORT: "none", CONF_THINK: "default"},
+                id="custom_openai",
+            ),
+            pytest.param(
                 "openrouter",
                 "custom_components.llmvision.config_flow.OpenAI",
                 {
@@ -1243,10 +1182,11 @@ class TestOpenAICompatibleThinkingConfigFlow:
                         CONF_REASONING_EFFORT: "none",
                     },
                 },
-                {"reasoning_effort": "low"},
+                {CONF_REASONING_EFFORT: "low"},
                 {CONF_REASONING_EFFORT: "none"},
+                id="openrouter",
             ),
-            (
+            pytest.param(
                 "azure",
                 "custom_components.llmvision.config_flow.AzureOpenAI",
                 {
@@ -1271,10 +1211,11 @@ class TestOpenAICompatibleThinkingConfigFlow:
                         CONF_REASONING_EFFORT: "high",
                     },
                 },
-                {"reasoning_effort": "default"},
+                {CONF_REASONING_EFFORT: "default"},
                 {CONF_REASONING_EFFORT: "high"},
+                id="azure",
             ),
-            (
+            pytest.param(
                 "groq",
                 "custom_components.llmvision.config_flow.Groq",
                 {
@@ -1291,10 +1232,11 @@ class TestOpenAICompatibleThinkingConfigFlow:
                         CONF_REASONING_EFFORT: "none",
                     },
                 },
-                {"reasoning_effort": "default"},
+                {CONF_REASONING_EFFORT: "default"},
                 {CONF_REASONING_EFFORT: "none"},
+                id="groq",
             ),
-            (
+            pytest.param(
                 "localai",
                 "custom_components.llmvision.config_flow.LocalAI",
                 {
@@ -1318,35 +1260,61 @@ class TestOpenAICompatibleThinkingConfigFlow:
                         CONF_THINK: "false",
                     },
                 },
-                {"reasoning_effort": "default", "think": "default"},
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "default"},
                 {CONF_REASONING_EFFORT: "low", CONF_THINK: "false"},
+                id="localai",
             ),
+        ],
+    )
+    async def test_reconfigure_defaults_and_updates(
+        self,
+        build_flow,
+        step_name,
+        patch_target,
+        existing_data,
+        user_input,
+        expected_suggested,
+        expected_updates,
+    ):
+        existing_entry = Mock(data=existing_data)
+        flow = build_flow(source=config_entries.SOURCE_RECONFIGURE)
+        flow._get_reconfigure_entry = Mock(return_value=existing_entry)
+
+        form_result = await getattr(flow, f"async_step_{step_name}")()
+        suggested = flow.add_suggested_values_to_schema.call_args.args[1][
+            "model_section"
         ]
+        assert (
+            form_result["type"],
+            form_result["step_id"],
+            {k: suggested[k] for k in expected_suggested},
+        ) == ("form", step_name, expected_suggested)
 
-        for (
-            step_name,
-            patch_target,
-            existing_data,
-            user_input,
-            expected_suggested,
-            expected_updates,
-        ) in cases:
-            existing_entry = Mock(data=existing_data)
-            flow = build_flow(source=config_entries.SOURCE_RECONFIGURE)
-            flow._get_reconfigure_entry = Mock(return_value=existing_entry)
+        with patch(patch_target, return_value=Mock(validate=AsyncMock())):
+            result = await getattr(flow, f"async_step_{step_name}")(user_input)
 
-            form_result = await getattr(flow, f"async_step_{step_name}")()
-            assert form_result["type"] == "form"
-            suggested = flow.add_suggested_values_to_schema.call_args.args[1][
-                "model_section"
-            ]
-            for key, expected_val in expected_suggested.items():
-                assert suggested[key] == expected_val
+        assert (
+            result["type"],
+            result["entry"],
+            {k: result["data_updates"][k] for k in expected_updates},
+        ) == ("update", existing_entry, expected_updates)
 
-            provider_instance = Mock(validate=AsyncMock())
-            with patch(patch_target, return_value=provider_instance):
-                result = await getattr(flow, f"async_step_{step_name}")(user_input)
-
-            assert result["type"] == "update"
-            for key, expected_val in expected_updates.items():
-                assert result["data_updates"][key] == expected_val
+    @pytest.mark.parametrize(
+        ("helper", "raw", "expected"),
+        [
+            (normalize_reasoning_effort_option, None, "default"),
+            (normalize_reasoning_effort_option, "default", "default"),
+            (normalize_reasoning_effort_option, " NONE ", "none"),
+            (normalize_reasoning_effort_option, "xhigh", "xhigh"),
+            (normalize_reasoning_effort_option, "invalid", "default"),
+            (normalize_think_option, None, "default"),
+            (normalize_think_option, "default", "default"),
+            (normalize_think_option, True, "true"),
+            (normalize_think_option, False, "false"),
+            (normalize_think_option, " TRUE ", "true"),
+            (normalize_think_option, "false", "false"),
+            (normalize_think_option, "invalid", "default"),
+        ],
+    )
+    def test_normalize_option_helpers(self, helper, raw, expected):
+        assert helper(raw) == expected

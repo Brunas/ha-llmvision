@@ -14,8 +14,12 @@ CONF_TEMPERATURE = "temperature"
 CONF_TOP_P = "top_p"
 CONF_THINKING_BUDGET = "thinking_budget"
 CONF_THINK = "think"
+CONF_THINK_OPTIONS = [
+    {"label": "Default (omit)", "value": "default"},
+    {"label": "Off", "value": "false"},
+    {"label": "On", "value": "true"},
+]
 CONF_REASONING_EFFORT = "reasoning_effort"
-CONF_REASONING_EFFORT_VALUES = ("none", "minimal", "low", "medium", "high", "xhigh")
 CONF_REASONING_EFFORT_OPTIONS = [
     {"label": "Default (omit)", "value": "default"},
     {"label": "None", "value": "none"},
@@ -25,11 +29,9 @@ CONF_REASONING_EFFORT_OPTIONS = [
     {"label": "High", "value": "high"},
     {"label": "Extra High", "value": "xhigh"},
 ]
-CONF_THINK_OPTIONS = [
-    {"label": "Default (omit)", "value": "default"},
-    {"label": "Off", "value": "false"},
-    {"label": "On", "value": "true"},
-]
+CONF_REASONING_EFFORT_VALUES = tuple(
+    opt["value"] for opt in CONF_REASONING_EFFORT_OPTIONS if opt["value"] != "default"
+)
 CONF_CONTEXT_WINDOW = "context_window"  # (ollama: num_ctx)
 CONF_KEEP_ALIVE = "keep_alive"
 CONF_REQUEST_TIMEOUT = "request_timeout"

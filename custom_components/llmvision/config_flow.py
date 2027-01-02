@@ -66,27 +66,13 @@ from .const import (
     CONF_THINKING_BUDGET,
     CONF_THINK,
     CONF_REASONING_EFFORT,
+    CONF_REASONING_EFFORT_OPTIONS,
+    CONF_THINK_OPTIONS,
     CONF_KEEP_ALIVE,
     VERSION_AZURE,
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-CUSTOM_REASONING_EFFORT_OPTIONS = [
-    {"label": "Default (omit)", "value": "default"},
-    {"label": "None", "value": "none"},
-    {"label": "Minimal", "value": "minimal"},
-    {"label": "Low", "value": "low"},
-    {"label": "Medium", "value": "medium"},
-    {"label": "High", "value": "high"},
-    {"label": "Extra High", "value": "xhigh"},
-]
-
-CUSTOM_THINK_OPTIONS = [
-    {"label": "Default (omit)", "value": "default"},
-    {"label": "Off", "value": "false"},
-    {"label": "On", "value": "true"},
-]
 
 
 class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
@@ -214,12 +200,12 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             ): selector(
                                 {
                                     "select": {
-                                        "options": CUSTOM_REASONING_EFFORT_OPTIONS
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
                                     }
                                 }
                             ),
                             vol.Optional(CONF_THINK, default="default"): selector(
-                                {"select": {"options": CUSTOM_THINK_OPTIONS}}
+                                {"select": {"options": CONF_THINK_OPTIONS}}
                             ),
                         }
                     ),
@@ -504,12 +490,12 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             ): selector(
                                 {
                                     "select": {
-                                        "options": CUSTOM_REASONING_EFFORT_OPTIONS
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
                                     }
                                 }
                             ),
                             vol.Optional(CONF_THINK, default="default"): selector(
-                                {"select": {"options": CUSTOM_THINK_OPTIONS}}
+                                {"select": {"options": CONF_THINK_OPTIONS}}
                             ),
                         }
                     ),
@@ -761,7 +747,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             ): selector(
                                 {
                                     "select": {
-                                        "options": CUSTOM_REASONING_EFFORT_OPTIONS
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
                                     }
                                 }
                             ),
@@ -1123,7 +1109,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             ): selector(
                                 {
                                     "select": {
-                                        "options": CUSTOM_REASONING_EFFORT_OPTIONS
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
                                     }
                                 }
                             ),
@@ -1237,12 +1223,12 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             ): selector(
                                 {
                                     "select": {
-                                        "options": CUSTOM_REASONING_EFFORT_OPTIONS
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
                                     }
                                 }
                             ),
                             vol.Optional(CONF_THINK, default="default"): selector(
-                                {"select": {"options": CUSTOM_THINK_OPTIONS}}
+                                {"select": {"options": CONF_THINK_OPTIONS}}
                             ),
                         }
                     ),
@@ -1702,7 +1688,7 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                             ): selector(
                                 {
                                     "select": {
-                                        "options": CUSTOM_REASONING_EFFORT_OPTIONS
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
                                     }
                                 }
                             ),

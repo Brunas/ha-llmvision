@@ -59,6 +59,7 @@ from .const import (
     CONF_THINKING_BUDGET,
     CONF_THINK,
     CONF_REASONING_EFFORT,
+    CONF_REASONING_EFFORT_VALUES,
     CONF_REQUEST_TIMEOUT,
     CONF_SYSTEM_PROMPT,
     CONF_TITLE_PROMPT,
@@ -466,16 +467,14 @@ class Provider(ABC):
         """Return True if provider supports structured output."""
         return False
 
-    REASONING_EFFORT_VALUES = ("none", "minimal", "low", "medium", "high", "xhigh")
-
-    @classmethod
+    @staticmethod
     def normalize_reasoning_effort(
-        cls, value: Any, default: str | None = None
+        value: Any, default: str | None = None
     ) -> str | None:
         """Normalize reasoning effort; return default when unset/invalid."""
         if isinstance(value, str):
             effort = value.strip().lower()
-            if effort in cls.REASONING_EFFORT_VALUES:
+            if effort in CONF_REASONING_EFFORT_VALUES:
                 return effort
         return default
 
@@ -664,7 +663,7 @@ class OpenAI(Provider):
             "gpt-5-mini": ["medium"],
             "gpt-5-nano": ["medium"],
         }
-        effort_order = self.REASONING_EFFORT_VALUES
+        effort_order = CONF_REASONING_EFFORT_VALUES
         normalized_effort = self.normalize_reasoning_effort(max_effort, "none")
         # Match the most specific model prefix first to avoid broad prefix collisions
         for model_prefix in sorted(models, key=len, reverse=True):

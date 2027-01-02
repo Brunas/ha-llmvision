@@ -7,6 +7,7 @@ from homeassistant.helpers.selector import selector
 from homeassistant.data_entry_flow import section
 from homeassistant.exceptions import ServiceValidationError
 from .providers import (
+    Provider,
     OpenAI,
     AzureOpenAI,
     Anthropic,
@@ -1877,27 +1878,10 @@ def flatten_dict(data: dict) -> dict:
 
 def normalize_reasoning_effort_option(value) -> str:
     """Normalize stored reasoning_effort value to a valid select option."""
-    if isinstance(value, str):
-        normalized = value.strip().lower()
-        if normalized in (
-            "default",
-            "none",
-            "minimal",
-            "low",
-            "medium",
-            "high",
-            "xhigh",
-        ):
-            return normalized
-    return "default"
+    return Provider._normalize_optional_reasoning_effort(value) or "default"
 
 
 def normalize_think_option(value) -> str:
     """Normalize stored think value (bool or str) to a valid select option."""
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, str):
-        normalized = value.strip().lower()
-        if normalized in ("default", "true", "false"):
-            return normalized
-    return "default"
+    think = Provider._normalize_optional_think(value)
+    return "default" if think is None else ("true" if think else "false")

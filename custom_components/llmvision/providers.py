@@ -466,58 +466,53 @@ class Provider(ABC):
         """Return True if provider supports structured output."""
         return False
 
-    @staticmethod
-    def _normalize_optional_reasoning_effort(value: Any) -> str | None:
+    REASONING_EFFORT_VALUES = ("none", "minimal", "low", "medium", "high", "xhigh")
+
+    @classmethod
+    def _normalize_optional_reasoning_effort(cls, value: Any) -> str | None:
         """Normalize reasoning effort; return None when unset/default to omit from payload."""
-        if value is None:
-            return None
-        effort = str(value).strip().lower()
-        if effort in ("", "default"):
-            return None
-        allowed = {"none", "minimal", "low", "medium", "high", "xhigh"}
-        return effort if effort in allowed else None
+        if isinstance(value, str):
+            effort = value.strip().lower()
+            if effort in cls.REASONING_EFFORT_VALUES:
+                return effort
+        return None
 
     @staticmethod
     def _normalize_optional_think(value: Any) -> bool | None:
         """Normalize think setting; return None when unset/default to omit from payload."""
-        if value is None:
-            return None
         if isinstance(value, bool):
             return value
         if isinstance(value, str):
-            normalized = value.strip().lower()
-            if normalized in ("", "default"):
-                return None
-            if normalized == "true":
-                return True
-            if normalized == "false":
-                return False
+            return {"true": True, "false": False}.get(value.strip().lower())
         return None
+
+    def _get_provider_config(self, call: Any) -> dict:
+        """Return stored config entry data for this call's provider."""
+        domain_data = self.hass.data.get(DOMAIN) or {}
+        return domain_data.get(call.provider) or {}
 
     def _apply_optional_thinking_parameters(
         self, payload: dict, call: Any, *, include_think: bool = False
     ) -> None:
         """Pass configured reasoning_effort (and optionally think) directly to payload."""
-        domain_data = self.hass.data.get(DOMAIN) or {}
-        config = domain_data.get(call.provider) or {}
-
-        reasoning_effort = self._normalize_optional_reasoning_effort(
-            config.get(CONF_REASONING_EFFORT)
-        )
-        if reasoning_effort is not None:
+        config = self._get_provider_config(call)
+        if (
+            reasoning_effort := self._normalize_optional_reasoning_effort(
+                config.get(CONF_REASONING_EFFORT)
+            )
+        ) is not None:
             payload["reasoning_effort"] = reasoning_effort
 
-        if include_think:
-            think = self._normalize_optional_think(config.get(CONF_THINK))
-            if think is not None:
-                payload["think"] = think
+        if (
+            include_think
+            and (think := self._normalize_optional_think(config.get(CONF_THINK)))
+            is not None
+        ):
+            payload["think"] = think
 
     def _get_default_parameters(self, call: Any) -> dict:
         """Get default parameters from config entry"""
-        entry_id = call.provider
-        domain_data = self.hass.data.get(DOMAIN) or {}
-
-        config = domain_data.get(entry_id) or {}
+        config = self._get_provider_config(call)
         default_parameters = {
             "temperature": config.get(CONF_TEMPERATURE, 0.5),
             "top_p": config.get(CONF_TOP_P, 0.95),
@@ -654,12 +649,6 @@ class OpenAI(Provider):
         """OpenAI supports structured output via JSON Schema."""
         return True
 
-    def _normalize_reasoning_effort(self, value: Any) -> str:
-        """Normalize reasoning effort to a known value."""
-        effort = str(value).strip().lower() if value is not None else "none"
-        allowed = {"none", "minimal", "low", "medium", "high", "xhigh"}
-        return effort if effort in allowed else "none"
-
     def _model_supports_thinking(self, max_effort: str) -> str | bool:
         """Returns the highest supported reasoning effort for the model that is <= the reasoning effort from config"""
         models = {
@@ -674,8 +663,8 @@ class OpenAI(Provider):
             "gpt-5-mini": ["medium"],
             "gpt-5-nano": ["medium"],
         }
-        effort_order = ["none", "minimal", "low", "medium", "high", "xhigh"]
-        normalized_effort = self._normalize_reasoning_effort(max_effort)
+        effort_order = self.REASONING_EFFORT_VALUES
+        normalized_effort = self._normalize_optional_reasoning_effort(max_effort) or "none"
         # Match the most specific model prefix first to avoid broad prefix collisions
         for model_prefix in sorted(models, key=len, reverse=True):
             efforts = models[model_prefix]
@@ -692,8 +681,11 @@ class OpenAI(Provider):
         self, payload: dict, call: Any, default_parameters: dict
     ) -> None:
         """Add reasoning effort if enabled and supported by model."""
-        max_effort = self._normalize_reasoning_effort(
-            default_parameters.get("reasoning_effort", "none")
+        max_effort = (
+            self._normalize_optional_reasoning_effort(
+                default_parameters.get("reasoning_effort")
+            )
+            or "none"
         )
         supported_effort = self._model_supports_thinking(max_effort)
         if max_effort != "none" and supported_effort != False:

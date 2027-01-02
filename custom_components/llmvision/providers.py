@@ -469,17 +469,19 @@ class Provider(ABC):
     REASONING_EFFORT_VALUES = ("none", "minimal", "low", "medium", "high", "xhigh")
 
     @classmethod
-    def _normalize_optional_reasoning_effort(cls, value: Any) -> str | None:
-        """Normalize reasoning effort; return None when unset/default to omit from payload."""
+    def normalize_reasoning_effort(
+        cls, value: Any, default: str | None = None
+    ) -> str | None:
+        """Normalize reasoning effort; return default when unset/invalid."""
         if isinstance(value, str):
             effort = value.strip().lower()
             if effort in cls.REASONING_EFFORT_VALUES:
                 return effort
-        return None
+        return default
 
     @staticmethod
-    def _normalize_optional_think(value: Any) -> bool | None:
-        """Normalize think setting; return None when unset/default to omit from payload."""
+    def normalize_think(value: Any) -> bool | None:
+        """Normalize think setting; return None when unset/default/invalid."""
         if isinstance(value, bool):
             return value
         if isinstance(value, str):
@@ -497,7 +499,7 @@ class Provider(ABC):
         """Pass configured reasoning_effort (and optionally think) directly to payload."""
         config = self._get_provider_config(call)
         if (
-            reasoning_effort := self._normalize_optional_reasoning_effort(
+            reasoning_effort := self.normalize_reasoning_effort(
                 config.get(CONF_REASONING_EFFORT)
             )
         ) is not None:
@@ -505,8 +507,7 @@ class Provider(ABC):
 
         if (
             include_think
-            and (think := self._normalize_optional_think(config.get(CONF_THINK)))
-            is not None
+            and (think := self.normalize_think(config.get(CONF_THINK))) is not None
         ):
             payload["think"] = think
 
@@ -664,7 +665,7 @@ class OpenAI(Provider):
             "gpt-5-nano": ["medium"],
         }
         effort_order = self.REASONING_EFFORT_VALUES
-        normalized_effort = self._normalize_optional_reasoning_effort(max_effort) or "none"
+        normalized_effort = self.normalize_reasoning_effort(max_effort, "none")
         # Match the most specific model prefix first to avoid broad prefix collisions
         for model_prefix in sorted(models, key=len, reverse=True):
             efforts = models[model_prefix]
@@ -681,11 +682,8 @@ class OpenAI(Provider):
         self, payload: dict, call: Any, default_parameters: dict
     ) -> None:
         """Add reasoning effort if enabled and supported by model."""
-        max_effort = (
-            self._normalize_optional_reasoning_effort(
-                default_parameters.get("reasoning_effort")
-            )
-            or "none"
+        max_effort = self.normalize_reasoning_effort(
+            default_parameters.get("reasoning_effort"), "none"
         )
         supported_effort = self._model_supports_thinking(max_effort)
         if max_effort != "none" and supported_effort != False:

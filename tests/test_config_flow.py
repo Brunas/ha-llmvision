@@ -6,12 +6,7 @@ import pytest
 from homeassistant import config_entries
 from homeassistant.exceptions import ServiceValidationError
 
-from custom_components.llmvision.config_flow import (
-    flatten_dict,
-    llmvisionConfigFlow,
-    normalize_reasoning_effort_option,
-    normalize_think_option,
-)
+from custom_components.llmvision.config_flow import flatten_dict, llmvisionConfigFlow
 from custom_components.llmvision.const import (
     CONF_API_KEY,
     CONF_AWS_ACCESS_KEY_ID,
@@ -1299,22 +1294,3 @@ class TestOptionalThinkingConfigFlow:
             {k: result["data_updates"][k] for k in expected_updates},
         ) == ("update", existing_entry, expected_updates)
 
-    @pytest.mark.parametrize(
-        ("helper", "raw", "expected"),
-        [
-            (normalize_reasoning_effort_option, None, "default"),
-            (normalize_reasoning_effort_option, "default", "default"),
-            (normalize_reasoning_effort_option, " NONE ", "none"),
-            (normalize_reasoning_effort_option, "xhigh", "xhigh"),
-            (normalize_reasoning_effort_option, "invalid", "default"),
-            (normalize_think_option, None, "default"),
-            (normalize_think_option, "default", "default"),
-            (normalize_think_option, True, "true"),
-            (normalize_think_option, False, "false"),
-            (normalize_think_option, " TRUE ", "true"),
-            (normalize_think_option, "false", "false"),
-            (normalize_think_option, "invalid", "default"),
-        ],
-    )
-    def test_normalize_option_helpers(self, helper, raw, expected):
-        assert helper(raw) == expected

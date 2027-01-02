@@ -244,10 +244,13 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
-                    CONF_REASONING_EFFORT: normalize_reasoning_effort_option(
-                        self.init_info.get(CONF_REASONING_EFFORT)
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
                     ),
-                    CONF_THINK: normalize_think_option(self.init_info.get(CONF_THINK)),
+                    CONF_THINK: {True: "true", False: "false"}.get(
+                        Provider.normalize_think(self.init_info.get(CONF_THINK)),
+                        "default",
+                    ),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -532,10 +535,13 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
-                    CONF_REASONING_EFFORT: normalize_reasoning_effort_option(
-                        self.init_info.get(CONF_REASONING_EFFORT)
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
                     ),
-                    CONF_THINK: normalize_think_option(self.init_info.get(CONF_THINK)),
+                    CONF_THINK: {True: "true", False: "false"}.get(
+                        Provider.normalize_think(self.init_info.get(CONF_THINK)),
+                        "default",
+                    ),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -789,8 +795,8 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
-                    CONF_REASONING_EFFORT: normalize_reasoning_effort_option(
-                        self.init_info.get(CONF_REASONING_EFFORT)
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
                     ),
                 },
             }
@@ -1140,8 +1146,8 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
-                    CONF_REASONING_EFFORT: normalize_reasoning_effort_option(
-                        self.init_info.get(CONF_REASONING_EFFORT)
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
                     ),
                 },
             }
@@ -1263,10 +1269,13 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
-                    CONF_REASONING_EFFORT: normalize_reasoning_effort_option(
-                        self.init_info.get(CONF_REASONING_EFFORT)
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
                     ),
-                    CONF_THINK: normalize_think_option(self.init_info.get(CONF_THINK)),
+                    CONF_THINK: {True: "true", False: "false"}.get(
+                        Provider.normalize_think(self.init_info.get(CONF_THINK)),
+                        "default",
+                    ),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -1718,8 +1727,8 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
-                    CONF_REASONING_EFFORT: normalize_reasoning_effort_option(
-                        self.init_info.get(CONF_REASONING_EFFORT)
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
                     ),
                 },
             }
@@ -1875,13 +1884,3 @@ def flatten_dict(data: dict) -> dict:
             flat[key] = value
     return flat
 
-
-def normalize_reasoning_effort_option(value) -> str:
-    """Normalize stored reasoning_effort value to a valid select option."""
-    return Provider._normalize_optional_reasoning_effort(value) or "default"
-
-
-def normalize_think_option(value) -> str:
-    """Normalize stored think value (bool or str) to a valid select option."""
-    think = Provider._normalize_optional_think(value)
-    return "default" if think is None else ("true" if think else "false")

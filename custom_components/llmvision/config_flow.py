@@ -7,6 +7,7 @@ from homeassistant.helpers.selector import selector
 from homeassistant.data_entry_flow import section
 from homeassistant.exceptions import ServiceValidationError
 from .providers import (
+    Provider,
     OpenAI,
     AzureOpenAI,
     Anthropic,
@@ -65,6 +66,8 @@ from .const import (
     CONF_THINKING_BUDGET,
     CONF_THINK,
     CONF_REASONING_EFFORT,
+    CONF_REASONING_EFFORT_OPTIONS,
+    CONF_THINK_OPTIONS,
     CONF_KEEP_ALIVE,
     VERSION_AZURE,
 )
@@ -192,6 +195,18 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     }
                                 }
                             ),
+                            vol.Optional(
+                                CONF_REASONING_EFFORT, default="default"
+                            ): selector(
+                                {
+                                    "select": {
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
+                                    }
+                                }
+                            ),
+                            vol.Optional(CONF_THINK, default="default"): selector(
+                                {"select": {"options": CONF_THINK_OPTIONS}}
+                            ),
                         }
                     ),
                     {"collapsed": False},
@@ -215,6 +230,13 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
+                    ),
+                    CONF_THINK: {True: "true", False: "false"}.get(
+                        Provider.normalize_think(self.init_info.get(CONF_THINK)),
+                        "default",
+                    ),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -463,6 +485,18 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     }
                                 }
                             ),
+                            vol.Optional(
+                                CONF_REASONING_EFFORT, default="default"
+                            ): selector(
+                                {
+                                    "select": {
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
+                                    }
+                                }
+                            ),
+                            vol.Optional(CONF_THINK, default="default"): selector(
+                                {"select": {"options": CONF_THINK_OPTIONS}}
+                            ),
                         }
                     ),
                     {"collapsed": False},
@@ -487,6 +521,13 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
+                    ),
+                    CONF_THINK: {True: "true", False: "false"}.get(
+                        Provider.normalize_think(self.init_info.get(CONF_THINK)),
+                        "default",
+                    ),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -701,6 +742,15 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     }
                                 }
                             ),
+                            vol.Optional(
+                                CONF_REASONING_EFFORT, default="default"
+                            ): selector(
+                                {
+                                    "select": {
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
+                                    }
+                                }
+                            ),
                         }
                     ),
                     {"collapsed": False},
@@ -731,6 +781,9 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
+                    ),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -1051,6 +1104,15 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     }
                                 }
                             ),
+                            vol.Optional(
+                                CONF_REASONING_EFFORT, default="default"
+                            ): selector(
+                                {
+                                    "select": {
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
+                                    }
+                                }
+                            ),
                         }
                     ),
                     {"collapsed": False},
@@ -1070,6 +1132,9 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
+                    ),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -1153,6 +1218,18 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                     }
                                 }
                             ),
+                            vol.Optional(
+                                CONF_REASONING_EFFORT, default="default"
+                            ): selector(
+                                {
+                                    "select": {
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
+                                    }
+                                }
+                            ),
+                            vol.Optional(CONF_THINK, default="default"): selector(
+                                {"select": {"options": CONF_THINK_OPTIONS}}
+                            ),
                         }
                     ),
                     {"collapsed": False},
@@ -1178,6 +1255,13 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
+                    ),
+                    CONF_THINK: {True: "true", False: "false"}.get(
+                        Provider.normalize_think(self.init_info.get(CONF_THINK)),
+                        "default",
+                    ),
                 },
             }
             data_schema = self.add_suggested_values_to_schema(data_schema, suggested)
@@ -1600,18 +1684,11 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                                 }
                             ),
                             vol.Optional(
-                                CONF_REASONING_EFFORT, default="none"
+                                CONF_REASONING_EFFORT, default="default"
                             ): selector(
                                 {
                                     "select": {
-                                        "options": [
-                                            {"label": "None", "value": "none"},
-                                            {"label": "Minimal", "value": "minimal"},
-                                            {"label": "Low", "value": "low"},
-                                            {"label": "Medium", "value": "medium"},
-                                            {"label": "High", "value": "high"},
-                                            {"label": "Extra High", "value": "xhigh"},
-                                        ]
+                                        "options": CONF_REASONING_EFFORT_OPTIONS
                                     }
                                 }
                             ),
@@ -1636,8 +1713,8 @@ class llmvisionConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ),
                     CONF_TEMPERATURE: self.init_info.get(CONF_TEMPERATURE, 0.5),
                     CONF_TOP_P: self.init_info.get(CONF_TOP_P, 0.9),
-                    CONF_REASONING_EFFORT: self.init_info.get(
-                        CONF_REASONING_EFFORT, "none"
+                    CONF_REASONING_EFFORT: Provider.normalize_reasoning_effort(
+                        self.init_info.get(CONF_REASONING_EFFORT), "default"
                     ),
                 },
             }
@@ -1792,3 +1869,4 @@ def flatten_dict(data: dict) -> dict:
         else:
             flat[key] = value
     return flat
+

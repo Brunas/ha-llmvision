@@ -1034,3 +1034,263 @@ class TestKeepAliveValidation:
 
         with pytest.raises(ValueError):
             flow._validate_keep_alive("")
+
+
+class TestOptionalThinkingConfigFlow:
+    """Parameterized tests for reasoning_effort and think options in provider config flows."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("step_name", "provider_label", "connection_section", "expected_saved"),
+        [
+            pytest.param(
+                "openwebui",
+                "OpenWebUI",
+                {
+                    CONF_API_KEY: "secret",
+                    CONF_IP_ADDRESS: "openwebui.local",
+                    CONF_PORT: 3000,
+                    CONF_HTTPS: True,
+                },
+                {CONF_REASONING_EFFORT: "none", CONF_THINK: "false"},
+                id="openwebui",
+            ),
+            pytest.param(
+                "custom_openai",
+                "Custom OpenAI",
+                {
+                    CONF_API_KEY: "secret",
+                    CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
+                },
+                {CONF_REASONING_EFFORT: "high", CONF_THINK: "true"},
+                id="custom_openai",
+            ),
+        ],
+    )
+    async def test_setup_saves_thinking_options(
+        self, build_flow, step_name, provider_label, connection_section, expected_saved
+    ):
+        flow = build_flow(init_info={CONF_PROVIDER: provider_label})
+        user_input = {
+            "connection_section": connection_section,
+            "model_section": {
+                CONF_DEFAULT_MODEL: "qwen3.5:27b",
+                CONF_TEMPERATURE: 0.5,
+                CONF_TOP_P: 0.9,
+                **expected_saved,
+            },
+        }
+        with patch(
+            "custom_components.llmvision.config_flow.OpenAI",
+            return_value=Mock(validate=AsyncMock()),
+        ):
+            result = await getattr(flow, f"async_step_{step_name}")(user_input)
+
+        assert (
+            result["type"],
+            {k: result["data"][k] for k in expected_saved},
+        ) == ("create_entry", expected_saved)
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        (
+            "step_name",
+            "patch_target",
+            "existing_data",
+            "user_input",
+            "expected_suggested",
+            "expected_updates",
+        ),
+        [
+            pytest.param(
+                "openwebui",
+                "custom_components.llmvision.config_flow.OpenAI",
+                {
+                    CONF_PROVIDER: "OpenWebUI",
+                    CONF_API_KEY: "old-secret",
+                    CONF_IP_ADDRESS: "openwebui.local",
+                    CONF_PORT: 3000,
+                    CONF_HTTPS: False,
+                    CONF_DEFAULT_MODEL: "gemma3:4b",
+                    CONF_THINK: True,
+                },
+                {
+                    "connection_section": {
+                        CONF_API_KEY: "new-secret",
+                        CONF_IP_ADDRESS: "openwebui.local",
+                        CONF_PORT: 3000,
+                        CONF_HTTPS: True,
+                    },
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "qwen3.5:27b",
+                        CONF_TEMPERATURE: 0.4,
+                        CONF_TOP_P: 0.8,
+                        CONF_REASONING_EFFORT: "medium",
+                        CONF_THINK: "false",
+                    },
+                },
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "true"},
+                {CONF_REASONING_EFFORT: "medium", CONF_THINK: "false"},
+                id="openwebui",
+            ),
+            pytest.param(
+                "custom_openai",
+                "custom_components.llmvision.config_flow.OpenAI",
+                {
+                    CONF_PROVIDER: "Custom OpenAI",
+                    CONF_API_KEY: "old-secret",
+                    CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
+                    CONF_DEFAULT_MODEL: "custom-model",
+                },
+                {
+                    "connection_section": {
+                        CONF_API_KEY: "new-secret",
+                        CONF_CUSTOM_OPENAI_ENDPOINT: "http://host.example/v1/chat/completions",
+                    },
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "qwen3.5:27b",
+                        CONF_TEMPERATURE: 0.3,
+                        CONF_TOP_P: 0.85,
+                        CONF_REASONING_EFFORT: "none",
+                        CONF_THINK: "default",
+                    },
+                },
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "default"},
+                {CONF_REASONING_EFFORT: "none", CONF_THINK: "default"},
+                id="custom_openai",
+            ),
+            pytest.param(
+                "openrouter",
+                "custom_components.llmvision.config_flow.OpenAI",
+                {
+                    CONF_PROVIDER: "OpenRouter",
+                    CONF_API_KEY: "secret",
+                    CONF_DEFAULT_MODEL: "openai/gpt-5.4",
+                    CONF_REASONING_EFFORT: "low",
+                },
+                {
+                    "connection_section": {CONF_API_KEY: "secret"},
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "openai/gpt-5.4",
+                        CONF_TEMPERATURE: 0.5,
+                        CONF_TOP_P: 0.9,
+                        CONF_REASONING_EFFORT: "none",
+                    },
+                },
+                {CONF_REASONING_EFFORT: "low"},
+                {CONF_REASONING_EFFORT: "none"},
+                id="openrouter",
+            ),
+            pytest.param(
+                "azure",
+                "custom_components.llmvision.config_flow.AzureOpenAI",
+                {
+                    CONF_PROVIDER: "Azure",
+                    CONF_API_KEY: "secret",
+                    CONF_AZURE_BASE_URL: "https://example.openai.azure.com/",
+                    CONF_AZURE_DEPLOYMENT: "dep",
+                    CONF_AZURE_VERSION: VERSION_AZURE,
+                    CONF_DEFAULT_MODEL: "gpt-5.4",
+                },
+                {
+                    "connection_section": {
+                        CONF_API_KEY: "secret",
+                        CONF_AZURE_BASE_URL: "https://example.openai.azure.com/",
+                        CONF_AZURE_DEPLOYMENT: "dep",
+                        CONF_AZURE_VERSION: VERSION_AZURE,
+                    },
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "gpt-5.4",
+                        CONF_TEMPERATURE: 0.5,
+                        CONF_TOP_P: 0.9,
+                        CONF_REASONING_EFFORT: "high",
+                    },
+                },
+                {CONF_REASONING_EFFORT: "default"},
+                {CONF_REASONING_EFFORT: "high"},
+                id="azure",
+            ),
+            pytest.param(
+                "groq",
+                "custom_components.llmvision.config_flow.Groq",
+                {
+                    CONF_PROVIDER: "Groq",
+                    CONF_API_KEY: "secret",
+                    CONF_DEFAULT_MODEL: "qwen/qwen3.6-27b",
+                },
+                {
+                    "connection_section": {CONF_API_KEY: "secret"},
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "qwen/qwen3.6-27b",
+                        CONF_TEMPERATURE: 0.5,
+                        CONF_TOP_P: 0.9,
+                        CONF_REASONING_EFFORT: "none",
+                    },
+                },
+                {CONF_REASONING_EFFORT: "default"},
+                {CONF_REASONING_EFFORT: "none"},
+                id="groq",
+            ),
+            pytest.param(
+                "localai",
+                "custom_components.llmvision.config_flow.LocalAI",
+                {
+                    CONF_PROVIDER: "LocalAI",
+                    CONF_IP_ADDRESS: "127.0.0.1",
+                    CONF_PORT: 8080,
+                    CONF_HTTPS: False,
+                    CONF_DEFAULT_MODEL: "qwen3.5",
+                },
+                {
+                    "connection_section": {
+                        CONF_IP_ADDRESS: "127.0.0.1",
+                        CONF_PORT: 8080,
+                        CONF_HTTPS: False,
+                    },
+                    "model_section": {
+                        CONF_DEFAULT_MODEL: "qwen3.5",
+                        CONF_TEMPERATURE: 0.5,
+                        CONF_TOP_P: 0.9,
+                        CONF_REASONING_EFFORT: "low",
+                        CONF_THINK: "false",
+                    },
+                },
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "default"},
+                {CONF_REASONING_EFFORT: "low", CONF_THINK: "false"},
+                id="localai",
+            ),
+        ],
+    )
+    async def test_reconfigure_defaults_and_updates(
+        self,
+        build_flow,
+        step_name,
+        patch_target,
+        existing_data,
+        user_input,
+        expected_suggested,
+        expected_updates,
+    ):
+        existing_entry = Mock(data=existing_data)
+        flow = build_flow(source=config_entries.SOURCE_RECONFIGURE)
+        flow._get_reconfigure_entry = Mock(return_value=existing_entry)
+
+        form_result = await getattr(flow, f"async_step_{step_name}")()
+        suggested = flow.add_suggested_values_to_schema.call_args.args[1][
+            "model_section"
+        ]
+        assert (
+            form_result["type"],
+            form_result["step_id"],
+            {k: suggested[k] for k in expected_suggested},
+        ) == ("form", step_name, expected_suggested)
+
+        with patch(patch_target, return_value=Mock(validate=AsyncMock())):
+            result = await getattr(flow, f"async_step_{step_name}")(user_input)
+
+        assert (
+            result["type"],
+            result["entry"],
+            {k: result["data_updates"][k] for k in expected_updates},
+        ) == ("update", existing_entry, expected_updates)
+

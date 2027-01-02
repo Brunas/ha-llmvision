@@ -10,6 +10,8 @@ from custom_components.llmvision.providers import (
     Request,
     Provider,
     OpenAI,
+    OpenAICompatible,
+    OpenRouter,
     AzureOpenAI,
     Anthropic,
     Google,
@@ -41,6 +43,7 @@ from custom_components.llmvision.const import (
     CONF_IP_ADDRESS,
     CONF_HTTPS,
     CONF_PORT,
+    CONF_REASONING_EFFORT,
     CONF_THINK,
     CONF_THINKING_BUDGET,
     ENDPOINT_GROQ,
@@ -1222,6 +1225,7 @@ class TestProviderFactory:
                 mock_hass, "Custom OpenAI", config, "custom-model"
             )
 
+            assert isinstance(provider, OpenAICompatible)
             assert isinstance(provider, OpenAI)
 
     def test_create_aws_bedrock(self, mock_hass):
@@ -1251,6 +1255,7 @@ class TestProviderFactory:
                 mock_hass, "Open WebUI", config, "local-model"
             )
 
+            assert isinstance(provider, OpenAICompatible)
             assert isinstance(provider, OpenAI)
 
     def test_create_mistral(self, mock_hass):
@@ -2855,6 +2860,253 @@ def test_anthropic_unsupported_model_omits_disabled_thinking_parameter(coverage_
     payload = provider._prepare_text_data(make_coverage_call(max_tokens=4096))
 
     assert "thinking" not in payload
+
+
+class TestOptionalThinkingParameters:
+    """Parameterized tests for optional reasoning_effort and think across providers."""
+
+    @staticmethod
+    def _extract_thinking_params(provider) -> dict:
+        keys = ("reasoning_effort", "think")
+        vision = provider._prepare_vision_data(make_coverage_call())
+        text = provider._prepare_text_data(make_coverage_call())
+        vision_params = {k: vision[k] for k in keys if k in vision}
+        text_params = {k: text[k] for k in keys if k in text}
+        assert vision_params == text_params
+        if "think" in vision_params:
+            assert (
+                type(vision_params["think"]) is bool
+                and type(text_params["think"]) is bool
+            )
+        return vision_params
+
+    @pytest.mark.parametrize(
+        ("config_extra", "expected"),
+        [
+            pytest.param({}, {}, id="unset-legacy"),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "default"},
+                {},
+                id="explicit-default",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "ultra", CONF_THINK: 123},
+                {},
+                id="invalid-values",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "none", CONF_THINK: "default"},
+                {"reasoning_effort": "none"},
+                id="effort-none",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "minimal", CONF_THINK: "default"},
+                {"reasoning_effort": "minimal"},
+                id="effort-minimal",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "low", CONF_THINK: "default"},
+                {"reasoning_effort": "low"},
+                id="effort-low",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "medium", CONF_THINK: "default"},
+                {"reasoning_effort": "medium"},
+                id="effort-medium",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "high", CONF_THINK: "default"},
+                {"reasoning_effort": "high"},
+                id="effort-high",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "xhigh", CONF_THINK: "default"},
+                {"reasoning_effort": "xhigh"},
+                id="effort-xhigh",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "  HIGH ", CONF_THINK: "default"},
+                {"reasoning_effort": "high"},
+                id="effort-normalized",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "false"},
+                {"think": False},
+                id="think-str-false",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "true"},
+                {"think": True},
+                id="think-str-true",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: " FALSE "},
+                {"think": False},
+                id="think-str-false-normalized",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: " TRUE "},
+                {"think": True},
+                id="think-str-true-normalized",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: False},
+                {"think": False},
+                id="think-bool-false",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: True},
+                {"think": True},
+                id="think-bool-true",
+            ),
+            pytest.param(
+                {CONF_REASONING_EFFORT: "low", CONF_THINK: "true"},
+                {"reasoning_effort": "low", "think": True},
+                id="effort-and-think-together",
+            ),
+        ],
+    )
+    def test_openai_compatible_thinking_parameters(
+        self, coverage_hass, config_extra, expected
+    ):
+        coverage_hass.data[DOMAIN]["provider_openai"] = {
+            CONF_PROVIDER: "Custom OpenAI",
+            CONF_API_KEY: "k",
+            CONF_TEMPERATURE: 0.5,
+            CONF_TOP_P: 0.9,
+            **config_extra,
+        }
+        provider = OpenAICompatible(
+            coverage_hass,
+            "k",
+            "qwen3.5:27b",
+            endpoint={"base_url": "http://localhost:3000/api/chat/completions"},
+        )
+        assert self._extract_thinking_params(provider) == expected
+
+    @pytest.mark.parametrize(
+        ("provider_name", "provider_factory", "config_extra", "expected"),
+        [
+            pytest.param(
+                "OpenAI",
+                lambda hass: OpenAI(hass, "k", "gpt-4o-mini"),
+                {CONF_REASONING_EFFORT: "high", CONF_THINK: "true"},
+                {},
+                id="openai-non-gpt5-omits-both",
+            ),
+            pytest.param(
+                "OpenRouter",
+                lambda hass: ProviderFactory.create(
+                    hass, "OpenRouter", {CONF_API_KEY: "k"}, "openai/gpt-5.4"
+                ),
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "true"},
+                {},
+                id="openrouter-default-omits-both",
+            ),
+            pytest.param(
+                "OpenRouter",
+                lambda hass: ProviderFactory.create(
+                    hass, "OpenRouter", {CONF_API_KEY: "k"}, "openai/gpt-5.4"
+                ),
+                {CONF_REASONING_EFFORT: "none", CONF_THINK: "true"},
+                {"reasoning_effort": "none"},
+                id="openrouter-explicit-none",
+            ),
+            pytest.param(
+                "OpenRouter",
+                lambda hass: ProviderFactory.create(
+                    hass, "OpenRouter", {CONF_API_KEY: "k"}, "anthropic/claude-4"
+                ),
+                {CONF_REASONING_EFFORT: "xhigh", CONF_THINK: "true"},
+                {"reasoning_effort": "xhigh"},
+                id="openrouter-vendor-model-effort",
+            ),
+            pytest.param(
+                "Azure",
+                lambda hass: AzureOpenAI(
+                    hass,
+                    "k",
+                    "gpt-5.4",
+                    endpoint={
+                        "base_url": "https://{base_url}/{deployment}?api-version={api_version}",
+                        "endpoint": "ep",
+                        "deployment": "dep",
+                        "api_version": "2025-04-01-preview",
+                    },
+                ),
+                {CONF_THINK: "true"},
+                {},
+                id="azure-unset-omits-both",
+            ),
+            pytest.param(
+                "Azure",
+                lambda hass: AzureOpenAI(
+                    hass,
+                    "k",
+                    "gpt-5.4",
+                    endpoint={
+                        "base_url": "https://{base_url}/{deployment}?api-version={api_version}",
+                        "endpoint": "ep",
+                        "deployment": "dep",
+                        "api_version": "2025-04-01-preview",
+                    },
+                ),
+                {CONF_REASONING_EFFORT: "high", CONF_THINK: "true"},
+                {"reasoning_effort": "high"},
+                id="azure-effort-only",
+            ),
+            pytest.param(
+                "Groq",
+                lambda hass: Groq(hass, "k", "qwen/qwen3.6-27b"),
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "true"},
+                {},
+                id="groq-default-omits-both",
+            ),
+            pytest.param(
+                "Groq",
+                lambda hass: Groq(hass, "k", "qwen/qwen3.6-27b"),
+                {CONF_REASONING_EFFORT: "none", CONF_THINK: "true"},
+                {"reasoning_effort": "none"},
+                id="groq-effort-only",
+            ),
+            pytest.param(
+                "LocalAI",
+                lambda hass: LocalAI(
+                    hass,
+                    "",
+                    "qwen3.5",
+                    endpoint={"ip_address": "127.0.0.1", "port": 8080, "https": False},
+                ),
+                {CONF_REASONING_EFFORT: "default", CONF_THINK: "default"},
+                {},
+                id="localai-default-omits-both",
+            ),
+            pytest.param(
+                "LocalAI",
+                lambda hass: LocalAI(
+                    hass,
+                    "",
+                    "qwen3.5",
+                    endpoint={"ip_address": "127.0.0.1", "port": 8080, "https": False},
+                ),
+                {CONF_REASONING_EFFORT: "low", CONF_THINK: "false"},
+                {"reasoning_effort": "low", "think": False},
+                id="localai-effort-and-think",
+            ),
+        ],
+    )
+    def test_provider_specific_thinking_parameters(
+        self, coverage_hass, provider_name, provider_factory, config_extra, expected
+    ):
+        coverage_hass.data[DOMAIN]["provider_openai"] = {
+            CONF_PROVIDER: provider_name,
+            CONF_API_KEY: "k",
+            **config_extra,
+        }
+        provider = provider_factory(coverage_hass)
+        if provider_name == "OpenRouter":
+            assert isinstance(provider, OpenRouter) and isinstance(provider, OpenAI)
+        assert self._extract_thinking_params(provider) == expected
 
 
 if __name__ == "__main__":
